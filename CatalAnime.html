@@ -1,478 +1,924 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Seccion Ver Mas</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ver más</title>
 
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #000000;
-      color: #ddd;
-      min-height: 100vh;
-    }
-
-    header {
-      background-color: #000000;
-      color: #fff;
-      text-align: center;
-      padding: 1.5rem;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 500;
-    }
-
-    .catalogo {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
-      gap: 5px;
-      padding: 10px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .serie {
-      background-color: var(--card-color);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .poster a {
-      display: block;
-      width: 100%;
-      height: 185px;
-      overflow: hidden;
-    }
-
-    .poster img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.3s ease;
-    }
-
-    .poster img:hover {
-      transform: scale(1.04);
-    }
-
-    .titulo-serie {
-      padding: 5px;
-      text-align: center;
-      background-color: #000000;
-      color: #ffffff;
-      font-size: 0.6rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .modal-overlay {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw; height: 100vh;
-  background-color: rgba(0, 0, 0, 0.85);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
+<style>
+:root{
+  --bg:#080808;
+  --surface:#141414;
+  --card:#191919;
+  --accent:#ff3c78;
+  --text:#fff;
+  --muted:#999;
+  --border:#292929;
+  --shadow:0 8px 25px rgba(0,0,0,.35);
 }
 
-.modal-overlay.active {
-  opacity: 1;
-  pointer-events: all;
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
 }
 
-.modal {
-  background: #1f1f1f;
-  border-radius: 16px;
-  padding: 35px 30px;
-  max-width: 400px;
-  width: 90%;
-  text-align: center;
-  box-shadow: 0 0 25px rgba(0,0,0,0.5);
-  transform: translateY(30px);
-  opacity: 0;
-  transition: transform 0.4s ease, opacity 0.4s ease;
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
 }
 
-.modal-overlay.active .modal {
-  transform: translateY(0);
-  opacity: 1;
+img{
+  -webkit-user-drag:none;
+  user-drag:none;
+  pointer-events:none;
 }
 
-.modal h2 {
-  margin: 0;
-  color: #ff4d4d;
-  font-size: 22px;
+/* ================= HEADER ================= */
+
+header{
+  position:relative;
+  width:100%;
+  padding:28px 18px 23px;
+  background:
+    radial-gradient(ellipse at top,rgba(255,60,120,.13),transparent 65%),
+    #0b0b0b;
+  border-bottom:1px solid rgba(255,255,255,.06);
 }
 
-.modal p {
-  font-size: 16px;
-  margin: 15px 0;
-  color: #ccc;
+.header-content{
+  max-width:1050px;
+  margin:auto;
 }
 
-.modal ul {
-  text-align: left;
-  margin: 10px 0 0 0;
-  padding-left: 20px;
-  color: #999;
-  font-size: 14px;
+.header-title h1{
+  font-size:1.65rem;
+  font-weight:900;
+  letter-spacing:.3px;
 }
 
-.modal button {
-  margin-top: 20px;
-  padding: 12px 24px;
-  background-color: #ff4d4d;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: not-allowed;
-  opacity: 0.6;
+.header-title h1 span{
+  color:var(--accent);
 }
 
-/* Toast Notification */
-.toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #28a745;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
-  font-size: 14px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-  z-index: 10000;
-}
-go:236994L
-.toast.show {
-  opacity: 1;
-  pointer-events: auto;
+.header-title p{
+  margin-top:7px;
+  font-size:.83rem;
+  color:var(--muted);
 }
 
-/* Quita resaltado azul y menú táctil */
-* {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
+/* ================= CATÁLOGO ================= */
+
+.catalog-section{
+  max-width:1050px;
+  margin:0 auto;
+  padding:25px 16px 45px;
 }
 
-/* Bloqueo de selección y arrastre */
-  body {
-    -webkit-user-select: none; /* Safari */
-    -moz-user-select: none;    /* Firefox */
-    -ms-user-select: none;     /* IE10+/Edge */
-    user-select: none;         /* Estándar */
+.catalog-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+
+.catalog-heading h2{
+  font-size:1.05rem;
+  font-weight:850;
+}
+
+.catalog-heading h2 span{
+  color:var(--accent);
+  margin-right:7px;
+}
+
+.catalog-label{
+  color:var(--muted);
+  font-size:.72rem;
+}
+
+/* ================= GRID ================= */
+
+.catalogo{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px 8px;
+  width:100%;
+}
+
+/* ================= TARJETAS ================= */
+
+.serie{
+  min-width:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  background:var(--card);
+  border:1px solid rgba(255,255,255,.055);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  transition:transform .2s,border-color .2s;
+}
+
+.serie:active{
+  transform:scale(.97);
+}
+
+.poster{
+  width:100%;
+  overflow:hidden;
+  position:relative;
+  background:#171717;
+}
+
+.poster a{
+  display:block;
+  width:100%;
+  aspect-ratio:2 / 3;
+  overflow:hidden;
+}
+
+.poster img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background-color:#171717;
+  background-image:url("https://appassets.androidplatform.net/assets/images/placeholder.jpeg");
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  opacity:0;
+  transition:opacity .4s ease;
+}
+
+.poster img.loaded{
+  opacity:1;
+}
+
+/* ================= TÍTULO ================= */
+
+.titulo-serie{
+  min-height:39px;
+  padding:8px 5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:#1b1b1b;
+  color:#eee;
+  font-size:.65rem;
+  font-weight:750;
+  line-height:1.35;
+  letter-spacing:.25px;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+
+/* ================= SIN RESULTADOS ================= */
+
+#mensaje-vacio{
+  display:none;
+  padding:55px 20px;
+  text-align:center;
+  color:#aaa;
+  font-size:.95rem;
+  line-height:1.6;
+}
+
+#mensaje-vacio::before{
+  content:"⌕";
+  display:block;
+  margin-bottom:10px;
+  color:var(--accent);
+  font-size:3rem;
+  font-weight:300;
+}
+
+/* ================= MODAL ================= */
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:rgba(0,0,0,.88);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s;
+}
+
+.modal-overlay.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.modal{
+  width:100%;
+  max-width:350px;
+  padding:28px;
+  background:#191919;
+  border:1px solid #333;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 15px 40px rgba(0,0,0,.5);
+  transform:translateY(20px);
+  opacity:0;
+  transition:.3s;
+}
+
+.modal-overlay.active .modal{
+  transform:translateY(0);
+  opacity:1;
+}
+
+.modal h2{
+  margin:0;
+  color:var(--accent);
+  font-size:1.3rem;
+}
+
+.modal p{
+  margin:15px 0;
+  color:#bbb;
+  font-size:.9rem;
+  line-height:1.5;
+}
+
+.modal ul{
+  padding-left:20px;
+  text-align:left;
+  color:#999;
+  font-size:.82rem;
+  line-height:1.8;
+}
+
+.modal button{
+  width:100%;
+  margin-top:18px;
+  padding:12px;
+  border:0;
+  border-radius:10px;
+  background:var(--accent);
+  color:white;
+  font-weight:700;
+  opacity:.8;
+}
+
+/* ================= TOAST ================= */
+
+.toast{
+  position:fixed;
+  z-index:10000;
+  bottom:22px;
+  left:50%;
+  transform:translate(-50%,15px);
+  width:max-content;
+  max-width:90%;
+  padding:12px 20px;
+  border-radius:12px;
+  background:#28a745;
+  color:white;
+  font-size:.85rem;
+  font-weight:600;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  visibility:hidden;
+  transition:.3s;
+}
+
+.toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0);
+}
+
+/* ================= LOADER ================= */
+
+#loading{
+  position:fixed;
+  inset:0;
+  background:#080808;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:99999;
+  transition:opacity .35s ease;
+}
+
+#loading.hide{
+  opacity:0;
+  pointer-events:none;
+}
+
+.loader{
+  width:65px;
+  height:65px;
+  border:4px solid rgba(255,255,255,.12);
+  border-top:4px solid var(--accent);
+  border-radius:50%;
+  animation:girar .8s linear infinite;
+}
+
+@keyframes girar{
+  to{transform:rotate(360deg);}
+}
+
+/* ================= TABLET ================= */
+
+@media(min-width:600px){
+
+  header{
+    padding:32px 28px 26px;
   }
 
-  img {
-    -webkit-user-drag: none; /* Safari */
-    user-drag: none;         /* Estándar */
-    pointer-events: none;    /* Opcional: evita interacción con arrastrar imágenes */
+  .header-title h1{
+    font-size:1.9rem;
   }
-      /* Media Queries para pantallas más pequeñas */
-    @media (max-width: 788px) {
-      .catalogo {
-        grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
-      }
 
-      header h1 {
-        font-size: 1.5rem;
-      }
+  .catalog-section{
+    padding:30px 25px 45px;
+  }
 
-      .buscador input {
-        width: 90%;
-      }
+  .catalogo{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:17px;
+  }
 
-      .titulo-serie {
-        font-size: 0.5rem;
-      }
-    }
-
-    @media (max-width: 400px) {
-      .catalogo {
-        grid-template-columns: 1fr; /* Una sola columna en móviles */
-      }
-    }
-    
-    .loading{
-    position:fixed;
-    inset:0;
-    background:#000;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:99999;
-    transition:.3s;
+  .titulo-serie{
+    font-size:.72rem;
+    min-height:43px;
+  }
 }
 
-.loading.hide{
-    opacity:0;
-    visibility:hidden;
+/* ================= PC ================= */
+
+@media(min-width:850px){
+
+  .catalogo{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:19px;
+  }
+
+  .serie:hover{
+    transform:translateY(-4px);
+    border-color:rgba(255,60,120,.4);
+  }
+
+  .titulo-serie{
+    font-size:.75rem;
+  }
 }
 
-.spinner{
-    width:80px;
-    height:80px;
-    border:4px solid rgba(255,255,255,.2);
-    border-top:4px solid #ff375e;
-    border-radius:50%;
-    animation:giro 1s linear infinite;
-}
+/* ================= MOVILES PEQUEÑOS ================= */
 
-@keyframes giro{
-    to{
-        transform:rotate(360deg);
-    }
+@media(max-width:370px){
+
+  header{
+    padding:23px 12px 20px;
+  }
+
+  .catalog-section{
+    padding:18px 10px 35px;
+  }
+
+  .catalogo{
+    gap:10px 8px;
+  }
+
+  .titulo-serie{
+    font-size:.58rem;
+    padding:7px 3px;
+  }
 }
-  </style>
+</style>
 </head>
+
 <body>
-  <div id="loading" class="loading">
-    <div class="spinner"></div>
+
+<!-- ================= LOADER ================= -->
+
+<div id="loading">
+  <div class="loader"></div>
 </div>
-  
-  <header>
-    <h1>Catálogo</h1>
-  </header>
 
-  <div class="catalogo">
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
+<!-- ================= HEADER ================= -->
+
+<header>
+  <div class="header-content">
+
+    <div class="header-title">
+      <h1>Explorar <span>Series</span></h1>
     </div>
 
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
+  </div>
+</header>
 
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
+<!-- ================= CATÁLOGO ================= -->
 
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
+<main class="catalog-section">
 
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
-
-    <div class="serie">
-      <div class="poster">
-        <a href="CatalogoHent/Hentai055.html">
-          <img src="https" alt="Serie">
-        </a>
-      </div>
-      <div class="titulo-serie">Serie</div>
-    </div>
+  <div class="catalog-heading">
+    <h2><span>▌</span>Catálogo completo</h2>
+    <div class="catalog-label"></div>
   </div>
 
-<!-- Modal si no hay conexión -->
+  <div id="mensaje-vacio">
+    No hay contenido disponible en este catálogo.
+  </div>
+
+  <div class="catalogo" id="catalogo">
+
+    <div class="serie"
+         data-id="209867"
+         data-tipo="tv"
+         data-nombre="Sousou no Frieren"
+         data-poster="https://image.tmdb.org/t/p/w500/dDRiOkCBCkd7w6ysMFr39G16opQ.jpg">
+      <div class="poster">
+        <a href="Anime/Anime001.html">
+          <img decoding="async" alt="">
+        </a>
+      </div>
+      <div class="titulo-serie"></div>
+    </div>
+
+    <div class="serie"
+         data-id="127532"
+         data-tipo="tv"
+         data-nombre="Solo Leveling"
+         data-poster="https://image.tmdb.org/t/p/w500/aANgCyN1bRtOp3gvyYuU5kQFp3q.jpg">
+      <div class="poster">
+        <a href="Anime/Anime002.html">
+          <img decoding="async" alt="">
+        </a>
+      </div>
+      <div class="titulo-serie"></div>
+    </div>
+
+    <div class="serie"
+         data-id="312359"
+         data-tipo="tv"
+         data-nombre="Dragon Ball Super: Beerus"
+         data-poster="">
+      <div class="poster">
+        <a href="Anime/Anime003.html">
+          <img decoding="async" alt="">
+        </a>
+      </div>
+      <div class="titulo-serie"></div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ================= MODAL DE CONEXIÓN ================= -->
+
 <div class="modal-overlay" id="connectionModal">
+
   <div class="modal">
+
     <h2>Sin conexión</h2>
+
     <p>No se detecta acceso a Internet. Por favor verifica lo siguiente:</p>
+
     <ul>
       <li>Revisa tu señal Wi-Fi o datos móviles</li>
       <li>Conecta a una red disponible</li>
       <li>Espera unos segundos mientras se intenta reconectar</li>
     </ul>
+
     <button disabled>Reconectando...</button>
+
   </div>
+
 </div>
 
-<!-- Toast: conexión restaurada -->
-<div class="toast" id="toast">✅ ¡Conexión restaurada!</div>
+<!-- ================= TOAST ================= -->
+
+<div class="toast" id="toast">
+  ✅ ¡Conexión restaurada!
+</div>
 
 <script>
+
+/* ================= CONFIGURACIÓN ================= */
+
+const TIPO_CATALOGO = "tv";
+
+/* ================= CONFIGURACIÓN TMDB ================= */
+
+const API_KEY = "b6083b855479a79fd9acdb0a2789f126";
+const TMDB = "https://api.themoviedb.org/3";
+const IMG = "https://image.tmdb.org/t/p/w500";
+
+const catalogo = document.getElementById("catalogo");
+const mensajeVacio = document.getElementById("mensaje-vacio");
 const loading = document.getElementById("loading");
 
-function hideLoading(){
-    loading.classList.add("hide");
-}
+const PLACEHOLDER = "https://appassets.androidplatform.net/assets/images/placeholder.jpeg";
 
-window.addEventListener("load", () => {
+/* ================= SELECCIÓN DEL CATÁLOGO ================= */
 
-    const imagenes = document.querySelectorAll(".poster img");
-    let cargadas = 0;
 
-    function comprobar(){
-        cargadas++;
-        if(cargadas === imagenes.length){
-            setTimeout(hideLoading, 500);
-        }
-    }
+const todasLasTarjetas = Array.from(
+  document.querySelectorAll(".serie")
+);
 
-    imagenes.forEach(img=>{
-        if(img.complete){
-            comprobar();
-        }else{
-            img.addEventListener("load", comprobar);
-            img.addEventListener("error", comprobar);
-        }
-    });
+const series = todasLasTarjetas.filter(tarjeta =>
+  tarjeta.dataset.tipo === TIPO_CATALOGO
+);
+
+todasLasTarjetas.forEach(tarjeta => {
+
+  if(tarjeta.dataset.tipo !== TIPO_CATALOGO){
+    tarjeta.remove();
+  }
 
 });
-</script>
 
-<script>
-  const modal = document.getElementById("connectionModal");
-  const toast = document.getElementById("toast");
-  let wasOffline = false;
+/* ================= CACHÉ TMDB ================= */
 
-  function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 3000);
+const CACHE_VERSION = "v1";
+const CACHE_KEY = "rakuen_tmbd_cache_" + CACHE_VERSION;
+const CACHE_DURATION = 30 * 24 * 60 * 60 * 1000;
+
+function obtenerCache(){
+
+  try{
+    return JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+  }catch(e){
+    console.log("Error leyendo caché:",e);
+    return {};
   }
 
-  function updateConnectionStatus() {
-    if (!navigator.onLine) {
-      modal.classList.add("active");
-      wasOffline = true;
-    } else {
-      modal.classList.remove("active");
-      if (wasOffline) {
-        showToast("✅ ¡Conexión restaurada!");
-        wasOffline = false;
-      }
+}
+
+function guardarCache(cache){
+
+  try{
+    localStorage.setItem(CACHE_KEY,JSON.stringify(cache));
+  }catch(e){
+    console.log("Error guardando caché:",e);
+  }
+
+}
+
+/* ================= CARGAR TMDB ================= */
+
+async function cargarTMDB(){
+
+  const cache = obtenerCache();
+  const nuevasPeticiones = [];
+
+  series.forEach(tarjeta => {
+
+    const id = tarjeta.dataset.id;
+    const tipo = tarjeta.dataset.tipo;
+
+    if(!id || !tipo) return;
+
+    const cacheId = `${tipo}_${id}`;
+    const almacenado = cache[cacheId];
+
+    if(
+      almacenado &&
+      almacenado.timestamp &&
+      (Date.now()-almacenado.timestamp)<CACHE_DURATION
+    ){
+
+      aplicarDatosTMDB(tarjeta,almacenado.data);
+      return;
+
     }
+
+    nuevasPeticiones.push({
+      tarjeta,
+      id,
+      tipo,
+      cacheId
+    });
+
+  });
+
+  if(nuevasPeticiones.length===0){
+    console.log("✅ Todo el catálogo fue cargado desde caché");
+    return;
   }
 
-  window.addEventListener("load", updateConnectionStatus);
-  window.addEventListener("offline", updateConnectionStatus);
-  window.addEventListener("online", updateConnectionStatus);
+  console.log(`🔄 ${nuevasPeticiones.length} elementos necesitan TMDB`);
+
+  const TAMANO_GRUPO = 10;
+
+  for(let i=0;i<nuevasPeticiones.length;i+=TAMANO_GRUPO){
+
+    const grupo = nuevasPeticiones.slice(i,i+TAMANO_GRUPO);
+
+    await Promise.all(
+      grupo.map(async item => {
+
+        const {tarjeta,id,tipo,cacheId} = item;
+
+        const url = `${TMDB}/${tipo}/${id}?api_key=${API_KEY}&language=es-ES`;
+
+        try{
+
+          const respuesta = await fetch(url);
+
+          if(!respuesta.ok){
+            throw new Error(`TMDB HTTP ${respuesta.status}`);
+          }
+
+          const datos = await respuesta.json();
+
+          cache[cacheId] = {
+            timestamp:Date.now(),
+            data:datos
+          };
+
+          aplicarDatosTMDB(tarjeta,datos);
+
+        }catch(error){
+
+          console.log(`❌ Error TMDB ${id}:`,error);
+
+        }
+
+      })
+    );
+
+    guardarCache(cache);
+
+  }
+
+  console.log("✅ Carga TMDB finalizada");
+
+}
+
+/* ================= APLICAR DATOS ================= */
+
+function aplicarDatosTMDB(tarjeta,datos){
+
+  if(!datos) return;
+
+  const tituloManual = tarjeta.dataset.nombre?.trim();
+
+  const titulo = tituloManual || datos.title || datos.name || "Sin título";
+
+  tarjeta.dataset.nombre = titulo;
+
+  const tituloMostrar = titulo.length>30
+    ? titulo.substring(0,30).trim()+"..."
+    : titulo;
+
+  const tituloElemento = tarjeta.querySelector(".titulo-serie");
+
+  if(tituloElemento){
+    tituloElemento.textContent = tituloMostrar;
+  }
+
+  /* ================= POSTER ================= */
+
+  const img = tarjeta.querySelector("img");
+
+  if(!img) return;
+
+  const posterManual = tarjeta.dataset.poster?.trim();
+
+  const posterTMDB = datos.poster_path
+    ? IMG+datos.poster_path
+    : "";
+
+  const posterURL = posterManual || posterTMDB;
+
+  if(!posterURL){
+
+    img.removeAttribute("src");
+    delete img.dataset.src;
+    img.classList.remove("loaded");
+    return;
+
+  }
+
+  const posicion = series.indexOf(tarjeta);
+
+  if(posicion<50){
+
+    img.loading = "eager";
+    img.decoding = "async";
+    cargarPosterConAnimacion(img,posterURL);
+    return;
+
+  }
+
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.dataset.src = posterURL;
+  cargarImagenLazy(img);
+
+}
+
+/* ================= CARGA DE POSTERS ================= */
+
+function cargarPosterConAnimacion(img,url){
+
+  if(!img || !url) return;
+
+  img.classList.remove("loaded");
+
+  const nuevaImagen = new Image();
+
+  nuevaImagen.onload = function(){
+
+    img.src = url;
+
+    requestAnimationFrame(()=>{
+      img.classList.add("loaded");
+    });
+
+  };
+
+  nuevaImagen.onerror = function(){
+
+    img.removeAttribute("src");
+    img.classList.remove("loaded");
+    img.style.backgroundImage = `url("${PLACEHOLDER}")`;
+
+  };
+
+  nuevaImagen.src = url;
+
+}
+
+/* ================= LAZY LOAD ================= */
+
+function cargarImagenLazy(img){
+
+  if(!img) return;
+
+  if("IntersectionObserver" in window){
+
+    const observer = new IntersectionObserver(
+      entries => {
+
+        entries.forEach(entry => {
+
+          if(!entry.isIntersecting) return;
+
+          const imagen = entry.target;
+
+          if(imagen.dataset.src){
+
+            cargarPosterConAnimacion(imagen,imagen.dataset.src);
+            delete imagen.dataset.src;
+
+          }
+
+          observer.unobserve(imagen);
+
+        });
+
+      },
+      {rootMargin:"300px"}
+    );
+
+    observer.observe(img);
+
+  }else{
+
+    if(img.dataset.src){
+
+      cargarPosterConAnimacion(img,img.dataset.src);
+      delete img.dataset.src;
+
+    }
+
+  }
+
+}
+
+/* ================= LOADING ================= */
+
+function showLoading(){
+  loading.classList.remove("hide");
+}
+
+function hideLoading(){
+  loading.classList.add("hide");
+}
+
+/* ================= CARGA INICIAL ================= */
+
+(async()=>{
+
+  showLoading();
+
+  try{
+
+    if(series.length===0){
+
+      mensajeVacio.style.display = "block";
+
+    }else{
+
+      await cargarTMDB();
+
+      mensajeVacio.style.display = "none";
+
+    }
+
+  }catch(error){
+
+    console.log("Error al cargar el catálogo:",error);
+
+  }finally{
+
+    hideLoading();
+
+  }
+
+})();
+
 </script>
 
 <script>
-  // Bloquea el arrastre de imágenes y otros elementos
-  document.addEventListener("dragstart", function(event) {
-    event.preventDefault();
-  });
 
-  // Bloquea la selección de texto
-  document.addEventListener("selectstart", function(event) {
-    event.preventDefault();
-  });
+/* ================= CONEXIÓN ================= */
+
+const modal = document.getElementById("connectionModal");
+const toast = document.getElementById("toast");
+
+let wasOffline = false;
+
+function showToast(message){
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  setTimeout(()=>{
+    toast.classList.remove("show");
+  },3000);
+
+}
+
+function updateConnectionStatus(){
+
+  if(!navigator.onLine){
+
+    modal.classList.add("active");
+    wasOffline = true;
+
+  }else{
+
+    modal.classList.remove("active");
+
+    if(wasOffline){
+
+      showToast("✅ ¡Conexión restaurada!");
+      wasOffline = false;
+
+    }
+
+  }
+
+}
+
+window.addEventListener("load",updateConnectionStatus);
+window.addEventListener("offline",updateConnectionStatus);
+window.addEventListener("online",updateConnectionStatus);
+
 </script>
-  
-  <script src="https://pl29062337.profitablecpmratenetwork.com/e5/ef/1f/e5ef1f01266a4ac20b8edfb4cfd1565d.js"></script>
+
+<script>
+
+/* ================= BLOQUEOS ================= */
+
+document.addEventListener("dragstart",function(event){
+  event.preventDefault();
+});
+
+document.addEventListener("selectstart",function(event){
+  event.preventDefault();
+});
+
+</script>
+
+<script src="https://pl29062337.profitablecpmratenetwork.com/e5/ef/1f/e5ef1f01266a4ac20b8edfb4cfd1565d.js"></script>
 
 </body>
 </html>
