@@ -1,1728 +1,1418 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Buscador de Series</title>
-  <style>
-    :root {
-      --bg-color: #0e0e0e;
-      --card-color: #000000;
-      --text-color: #f0f0f0;
-      --highlight-color: #ff375e;
-      --shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RakuMovie - Buscar</title>
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background-color: #000000;
-      color: var(--text-color);
-      min-height: 100vh;
-    }
-
-    header {
-      background-color: #000000;
-      color: var(--text-color);
-      text-align: center;
-      padding: 2rem 1rem 1rem;
-      box-shadow: var(--shadow);
-    }
-
-    header h1 {
-      font-size: 2.1rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-    }
-
-    .buscador {
-      margin-bottom: 1rem;
-    }
-
-    .buscador input {
-      padding: 12px 15px;
-      width: 420px;
-      max-width: 90%;
-      font-size: 1.1rem;
-      border-radius: 8px;
-      background-color: #1e1e1e;
-      border: 1px solid #333;
-      color: var(--text-color);
-      outline: none;
-      transition: all 0.3s ease;
-    }
-
-    .buscador input:focus {
-      border-color: var(--highlight-color);
-      box-shadow: 0 0 8px var(--highlight-color);
-    }
-
-    .filtro-letras {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 5px;
-      margin-bottom: 1.5rem;
-    }
-
-    .filtro-letras button {
-      background-color: #222;
-      border: 1px solid #333;
-      color: var(--text-color);
-      padding: 7px 8px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: background-color 0.2s ease;
-    }
-
-    .filtro-letras button:hover,
-    .filtro-letras button.activa {
-      background-color: var(--highlight-color);
-      color: white;
-    }
-
-    .catalogo {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
-      gap: 5px;
-      padding: 10px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .serie {
-      background-color: var(--card-color);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.3s ease;
-    }
-
-    .poster a {
-      display: block;
-      width: 100%;
-      height: 185px; /* Mantener la altura fija */
-      overflow: hidden;
-    }
-
-    .poster img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.4s ease;
-    }
-
-    .poster img:hover {
-      transform: scale(1.04);
-    }
-
-    .titulo-serie {
-      padding: 6px;
-      text-align: center;
-      background-color: #000000;
-      color: #ffffff;
-      font-size: 0.6rem;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    #mensaje-vacio {
-      text-align: center;
-      font-size: 1.2rem;
-      padding: 2rem;
-      color: #aaa;
-      display: none;
-    }
-    
-    /* Animación suave de entrada */
-    .serie {
-      animation: fadeIn 0.85s ease;
-    }
-
-    @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-       }
-    }
-
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100vw; height: 100vh;
-      background-color: rgba(0, 0, 0, 0.85);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-
-    .modal-overlay.active {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .modal {
-      background: #1f1f1f;
-      border-radius: 16px;
-      padding: 35px 30px;
-      max-width: 400px;
-      width: 90%;
-      text-align: center;
-      box-shadow: 0 0 25px rgba(0,0,0,0.5);
-      transform: translateY(30px);
-      opacity: 0;
-      transition: transform 0.4s ease, opacity 0.4s ease;
-    }
-
-    .modal-overlay.active .modal {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    .modal h2 {
-      margin: 0;
-      color: #ff4d4d;
-      font-size: 22px;
-    }
-
-    .modal p {
-      font-size: 16px;
-      margin: 15px 0;
-      color: #ccc;
-    }
-
-    .modal ul {
-      text-align: left;
-      margin: 10px 0 0 0;
-      padding-left: 20px;
-      color: #999;
-      font-size: 14px;
-    }
-
-    .modal button {
-      margin-top: 20px;
-      padding: 12px 24px;
-      background-color: #ff4d4d;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #28a745;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-      z-index: 10000;
-    }
-
-    .toast.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    
-    /* Quita resaltado azul y menú táctil */
-    * {
-      -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-    }
-
-    /* Bloqueo de selección y arrastre */
-    body {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-    }
-
-    img {
-      -webkit-user-drag: none;
-      user-drag: none;
-      pointer-events: none;
-    }
-  
-  .ordenar {
-  text-align: center;
-  margin-bottom: 1rem;
+<style>
+:root{
+  --bg:#080808;
+  --surface:#141414;
+  --card:#191919;
+  --accent:#ff3c78;
+  --text:#fff;
+  --muted:#999;
+  --border:#292929;
+  --shadow:0 8px 25px rgba(0,0,0,.35);
 }
 
-.ordenar button {
-  background-color: #222;
-  border: 1px solid #333;
-  color: var(--text-color);
-  padding: 6px 12px;
-  margin: 0 5px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: background-color 0.2s ease;
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+}
+
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  user-select:none;
+}
+
+img{
+  -webkit-user-drag:none;
+  user-drag:none;
+  pointer-events:none;
+}
+
+/* ================= HEADER ================= */
+
+header{
+  position:relative;
+  width:100%;
+  padding:28px 18px 20px;
+  background:
+    radial-gradient(ellipse at top,rgba(255,60,120,.13),transparent 65%),
+    #0b0b0b;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.header-content{
+  max-width:1050px;
+  margin:auto;
+}
+
+.header-title{margin-bottom:22px;}
+
+.header-title h1{
+  font-size:1.65rem;
+  font-weight:900;
+  letter-spacing:.3px;
+}
+
+.header-title h1 span{color:var(--accent);}
+
+.header-title p{
+  margin-top:5px;
+  font-size:.83rem;
+  color:var(--muted);
+}
+
+/* ================= BUSCADOR ================= */
+
+.buscador{
+  position:relative;
+  width:100%;
+  margin-bottom:20px;
+}
+
+.search-icon{
+  position:absolute;
+  left:16px;
+  top:50%;
+  transform:translateY(-50%);
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:var(--accent);
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
+  transition:transform .25s ease,stroke .25s ease;
+}
+
+.buscador:focus-within .search-icon{
+  transform:translateY(-50%) scale(1.08);
+  stroke:#ff75a0;
+}
+
+.buscador input{
+  width:100%;
+  height:53px;
+  padding:0 18px 0 48px;
+  border-radius:14px;
+  background:#191919;
+  border:1px solid #303030;
+  color:white;
+  font-size:.92rem;
+  outline:none;
+  transition:.25s;
+}
+
+.buscador input::placeholder{color:#777;}
+
+.buscador input:focus{
+  border-color:var(--accent);
+  background:#1d171a;
+  box-shadow:0 0 0 3px rgba(255,60,120,.10);
+}
+
+/* ================= FILTRO TIPO ================= */
+
+.tipo-heading{
+  margin-bottom:10px;
+  color:#aaa;
+  font-size:.75rem;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+.filtro-tipo{
+  display:flex;
+  gap:9px;
+  margin-bottom:21px;
+}
+
+.filtro-tipo button{
+  flex:1;
+  min-height:46px;
+  padding:0 10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:#191919;
+  border:1px solid #303030;
+  border-radius:11px;
+  color:#aaa;
+  font-size:.78rem;
+  font-weight:750;
+  cursor:pointer;
+  transition:background .25s,border-color .25s,color .25s,transform .2s;
+}
+
+.filtro-tipo button svg{
+  width:19px;
+  height:19px;
+  flex-shrink:0;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .25s;
+}
+
+.filtro-tipo button:hover{
+  border-color:rgba(255,60,120,.5);
+  color:white;
+}
+
+.filtro-tipo button.activo{
+  background:rgba(255,60,120,.13);
+  border-color:var(--accent);
+  color:var(--accent);
+  box-shadow:0 4px 12px rgba(255,60,120,.12);
+}
+
+.filtro-tipo button.activo svg{
+  stroke:var(--accent);
+}
+
+.filtro-tipo button:active{transform:scale(.96);}
+
+/* ================= FILTRO ALFABÉTICO ================= */
+
+.filter-heading{
+  margin-bottom:10px;
+  color:#aaa;
+  font-size:.75rem;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+.filtro-letras{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:7px;
+  overflow-x:auto;
+  padding:2px 1px 10px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+
+.filtro-letras::-webkit-scrollbar{display:none;}
+
+.filtro-letras button{
+  flex:0 0 34px;
+  height:35px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#1a1a1a;
+  border:1px solid #303030;
+  border-radius:9px;
+  color:#bbb;
+  font-size:.78rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.filtro-letras button:hover,
+.filtro-letras button.activa{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:white;
+  box-shadow:0 4px 12px rgba(255,60,120,.2);
+}
+
+/* ================= ORDENAMIENTO ================= */
+
+.ordenar{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-top:10px;
+}
+
+.ordenar button,
+#btnReset{
+  min-height:39px;
+  padding:0 13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border-radius:10px;
+  background:#191919;
+  border:1px solid #303030;
+  color:#bbb;
+  font-size:.76rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
 }
 
 .ordenar button:hover,
-.ordenar button.activo {
-  background-color: var(--highlight-color);
-  color: white;
+.ordenar button.activo{
+  color:white;
+  background:rgba(255,60,120,.15);
+  border-color:var(--accent);
 }
 
-#btnReset {
-  background-color: #222;
-  border: 1px solid #333;
-  color: var(--text-color);
-  padding: 6px 12px;
-  margin: 0 5px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  transition: background-color 0.2s ease;
+#btnReset{
+  margin-left:auto;
+  color:var(--accent);
 }
 
-#btnReset:hover {
-  background-color: var(--highlight-color);
-  color: white;
+#btnReset:hover{
+  background:var(--accent);
+  color:white;
 }
 
-    /* Media Queries para pantallas más pequeñas */
-    @media (max-width: 788px) {
-      .catalogo {
-        grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
-      }
+/* ================= CATÁLOGO ================= */
 
-      header h1 {
-        font-size: 1.5rem;
-      }
+.catalog-section{
+  max-width:1050px;
+  margin:0 auto;
+  padding:23px 16px 40px;
+}
 
-      .buscador input {
-        width: 90%;
-      }
+.catalog-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:17px;
+}
 
-      .titulo-serie {
-        font-size: 0.5rem;
-      }
-    }
+.catalog-heading h2{
+  font-size:1.05rem;
+  font-weight:850;
+}
 
-    @media (max-width: 400px) {
-      .catalogo {
-        grid-template-columns: 1fr; /* Una sola columna en móviles */
-      }
-    }
-    
-    /* LOADER */
+.catalog-heading h2 span{
+  color:var(--accent);
+  margin-right:7px;
+}
+
+.catalog-label{
+  color:var(--muted);
+  font-size:.72rem;
+}
+
+/* ================= GRID ================= */
+
+.catalogo{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px 8px;
+  width:100%;
+}
+
+/* ================= TARJETAS ================= */
+
+.serie{
+  min-width:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  background:var(--card);
+  border:1px solid rgba(255,255,255,.055);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  transition:transform .2s,border-color .2s;
+}
+
+.serie:active{transform:scale(.97);}
+
+.poster{
+  width:100%;
+  overflow:hidden;
+  position:relative;
+  background:#171717;
+}
+
+.poster a{
+  display:block;
+  width:100%;
+  aspect-ratio:2 / 3;
+  overflow:hidden;
+}
+
+.poster img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background-color:#171717;
+  background-image:url("https://appassets.androidplatform.net/assets/images/placeholder.jpeg");
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  opacity:0;
+  transition:opacity .4s ease;
+}
+
+.poster img.loaded{opacity:1;}
+
+/* ================= TÍTULO ================= */
+
+.titulo-serie{
+  min-height:39px;
+  padding:8px 5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:linear-gradient(180deg,#1b1b1b,#1b1b1b);
+  color:#eee;
+  font-size:.65rem;
+  font-weight:750;
+  line-height:1.35;
+  letter-spacing:.25px;
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+
+/* ================= SIN RESULTADOS ================= */
+
+#mensaje-vacio{
+  display:none;
+  padding:55px 20px;
+  text-align:center;
+  color:#aaa;
+  font-size:.95rem;
+  line-height:1.6;
+}
+
+#mensaje-vacio::before{
+  content:"⌕";
+  display:block;
+  margin-bottom:10px;
+  color:var(--accent);
+  font-size:3rem;
+  font-weight:300;
+}
+
+/* ================= MODAL ================= */
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  background:rgba(0,0,0,.88);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s;
+}
+
+.modal-overlay.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.modal{
+  width:100%;
+  max-width:350px;
+  padding:28px;
+  background:#191919;
+  border:1px solid #333;
+  border-radius:18px;
+  text-align:center;
+  box-shadow:0 15px 40px rgba(0,0,0,.5);
+  transform:translateY(20px);
+  opacity:0;
+  transition:.3s;
+}
+
+.modal-overlay.active .modal{
+  transform:translateY(0);
+  opacity:1;
+}
+
+.modal h2{
+  margin:0;
+  color:var(--accent);
+  font-size:1.3rem;
+}
+
+.modal p{
+  margin:15px 0;
+  color:#bbb;
+  font-size:.9rem;
+  line-height:1.5;
+}
+
+.modal ul{
+  padding-left:20px;
+  text-align:left;
+  color:#999;
+  font-size:.82rem;
+  line-height:1.8;
+}
+
+.modal button{
+  width:100%;
+  margin-top:18px;
+  padding:12px;
+  border:0;
+  border-radius:10px;
+  background:var(--accent);
+  color:white;
+  font-weight:700;
+  opacity:.8;
+}
+
+/* ================= TOAST ================= */
+
+.toast{
+  position:fixed;
+  z-index:10000;
+  bottom:22px;
+  left:50%;
+  transform:translate(-50%,15px);
+  width:max-content;
+  max-width:90%;
+  padding:12px 20px;
+  border-radius:12px;
+  background:#28a745;
+  color:white;
+  font-size:.85rem;
+  font-weight:600;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  visibility:hidden;
+  transition:.3s;
+}
+
+.toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0);
+}
+
+/* ================= LOADER ================= */
+
 #loading{
-    position:fixed;
-    inset:0;
-    background:#000;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:99999;
-    transition:opacity .35s ease;
+  position:fixed;
+  inset:0;
+  background:#080808;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:99999;
+  transition:opacity .35s ease;
 }
 
 #loading.hide{
-    opacity:0;
-    pointer-events:none;
+  opacity:0;
+  pointer-events:none;
 }
 
 .loader{
-    width:80px;
-    height:80px;
-    border:4px solid rgba(255,255,255,.15);
-    border-top:4px solid #ff375e;
-    border-radius:50%;
-    animation:girar .8s linear infinite;
+  width:65px;
+  height:65px;
+  border:4px solid rgba(255,255,255,.12);
+  border-top:4px solid var(--accent);
+  border-radius:50%;
+  animation:girar .8s linear infinite;
 }
 
 @keyframes girar{
-    to{
-        transform:rotate(360deg);
-    }
+  to{transform:rotate(360deg);}
 }
-  </style>
+
+/* ================= TABLET ================= */
+
+@media(min-width:600px){
+
+  header{padding:32px 28px 23px;}
+
+  .header-title h1{font-size:1.9rem;}
+
+  .catalog-section{padding:28px 25px 45px;}
+
+  .catalogo{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:17px;
+  }
+
+  .titulo-serie{
+    font-size:.72rem;
+    min-height:43px;
+  }
+}
+
+/* ================= PC ================= */
+
+@media(min-width:850px){
+
+  .catalogo{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:19px;
+  }
+
+  .serie:hover{
+    transform:translateY(-4px);
+    border-color:rgba(255,60,120,.4);
+  }
+
+  .titulo-serie{font-size:.75rem;}
+}
+
+/* ================= MOVILES PEQUEÑOS ================= */
+
+@media(max-width:370px){
+
+  header{padding:23px 12px 17px;}
+
+  .catalog-section{padding:18px 10px 35px;}
+
+  .catalogo{gap:10px 8px;}
+
+  .titulo-serie{
+    font-size:.58rem;
+    padding:7px 3px;
+  }
+
+  .ordenar{gap:6px;}
+
+  .ordenar button,
+  #btnReset{
+    padding:0 9px;
+    font-size:.68rem;
+  }
+
+  .filtro-tipo{gap:6px;}
+
+  .filtro-tipo button{
+    padding:0 5px;
+    font-size:.69rem;
+    gap:5px;
+  }
+
+  .filtro-tipo button svg{
+    width:17px;
+    height:17px;
+  }
+}
+
+/* ================= BLOQUEOS ================= */
+
+*{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+}
+
+body{
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  -ms-user-select:none;
+  user-select:none;
+}
+
+</style>
 </head>
+
 <body>
+
+<!-- ================= LOADER ================= -->
+
 <div id="loading">
   <div class="loader"></div>
 </div>
+
+<!-- ================= HEADER ================= -->
+
 <header>
-  <div class="buscador">
-    <input type="text" id="inputBusqueda" placeholder="Busca o Filtra tu Contenido....">
+  <div class="header-content">
+
+    <div class="header-title">
+      <h1>Explorar <span>Contenido</span></h1>
+    </div>
+
+    <!-- BUSCADOR CON SVG -->
+
+    <div class="buscador">
+
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.8"/>
+        <path d="m16 16 4.2 4.2"/>
+      </svg>
+
+      <input
+        type="text"
+        id="inputBusqueda"
+        placeholder="Busca tu contenido favorito..."
+        autocomplete="off"
+      >
+
+    </div>
+
+    <!-- FILTRO POR TIPO CON SVG -->
+
+    <div class="tipo-heading">Tipo de contenido</div>
+
+    <div class="filtro-tipo" id="filtroTipo">
+
+      <!-- TODOS -->
+
+      <button type="button" class="activo" data-tipo="todos">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+
+        Todos
+
+      </button>
+
+      <!-- SERIES -->
+
+      <button type="button" data-tipo="tv">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="13" rx="2"/>
+          <path d="M8 21h8"/>
+          <path d="M12 17v4"/>
+          <path d="m10 8 5 2.5-5 2.5z"/>
+        </svg>
+
+        Series
+
+      </button>
+
+      <!-- PELÍCULAS -->
+
+      <button type="button" data-tipo="movie">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M7 4v16"/>
+          <path d="M17 4v16"/>
+          <path d="M3 9h4"/>
+          <path d="M3 15h4"/>
+          <path d="M17 9h4"/>
+          <path d="M17 15h4"/>
+          <path d="m10 9 4 3-4 3z"/>
+        </svg>
+
+        Películas
+
+      </button>
+
+    </div>
+
+    <!-- FILTRO ALFABÉTICO -->
+
+    <div class="filter-heading">Filtrar por letra</div>
+
+    <div class="filtro-letras" id="filtroLetras">
+      <!-- Botones A-Z y # generados por JS -->
+    </div>
+
+    <!-- ORDENAMIENTO -->
+
+    <div class="ordenar">
+      <button id="ordenAsc">A-Z ↑</button>
+      <button id="ordenDesc">Z-A ↓</button>
+      <button id="btnReset">⟲ Reset</button>
+    </div>
+
   </div>
-  <div class="filtro-letras" id="filtroLetras">
-    <!-- Botones A-Z y # generados por JS -->
-  </div>
-  <div class="ordenar">
-  <button id="ordenAsc">Orden A-Z ↑</button>
-  <button id="ordenDesc">Orden Z-A ↓</button>
-  <button id="btnReset">⟲ Reset</button>
-</div>
 </header>
 
-<div id="mensaje-vacio">No se encontraron series.</div>
+<!-- ================= CATÁLOGO ================= -->
 
-<div class="catalogo" id="catalogo">
-  
-  <div class="serie" data-nombre="Sousou no Frieren">
-    <div class="poster">
-      <a href="Anime/Anime001.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/v7i3yNKxsDwB5IG9ElWgOGPieE8.jpg" alt="Sousou no Frieren">
-      </a>
-    </div>
-    <div class="titulo-serie">Sousou no Frieren</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sousou no Frieren 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime049.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/cHhJzdUGcEBq6av4wr9jsIvUITH.jpg" alt="Sousou no Frieren 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Sousou no Frieren 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Solo Leveling">
-    <div class="poster">
-      <a href="Anime/Anime002.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/aANgCyN1bRtOp3gvyYuU5kQFp3q.jpg" alt="Solo Leveling">
-      </a>
-    </div>
-    <div class="titulo-serie">Solo Leveling</div>
-  </div>
-  
-  <div class="serie" data-nombre="Solo Leveling 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime050.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/40V2Ui5r1oLK40SDRyWf387B7pt.jpg" alt="Solo Leveling 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Solo Leveling 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Chainsaw Man Movie: Reze-hen">
-    <div class="poster">
-      <a href="Anime/Anime003.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/pHyxb2RV5wLlboAwm9ZJ9qTVEDw.jpg" alt="Chainsaw Man Movie: Reze-hen">
-      </a>
-    </div>
-    <div class="titulo-serie">Chainsaw Man Movie: Reze-hen</div>
-  </div>
-  
-  <div class="serie" data-nombre="Yuusha-kei ni Shosu">
-    <div class="poster">
-      <a href="Anime/Anime004.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/k8bh5mvHDx3czHSF56v9lRyulLC.jpg" alt="Yuusha-kei ni Shosu">
-      </a>
-    </div>
-    <div class="titulo-serie">Yuusha-kei ni Shosu</div>
-  </div>
-  
-  <div class="serie" data-nombre="Dragon Ball Daima">
-    <div class="poster">
-      <a href="Anime/Anime005.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/8tpLyWAmYhe1D0d62gV3CWFDu2f.jpg" alt="Dragon Ball Daima">
-      </a>
-    </div>
-    <div class="titulo-serie">Dragon Ball Daima</div>
-  </div>
-  
-  <div class="serie" data-nombre="Giji Harem">
-    <div class="poster">
-      <a href="Anime/Anime006.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/4n8PhldOBDNJWoHN55tfQ3Ird5J.jpg" alt="Giji Harem">
-      </a>
-    </div>
-    <div class="titulo-serie">Giji Harem</div>
-  </div>
-  
-  <div class="serie" data-nombre="Rooster Fighter">
-    <div class="poster">
-      <a href="Anime/Anime007.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/iCtbr0sIdaKZjhQH3Wr7hW6A1IU.jpg" alt="Rooster Fighter">
-      </a>
-    </div>
-    <div class="titulo-serie">Rooster Fighter</div>
-  </div>
-  
-  <div class="serie" data-nombre="Zom 100: Zombie ni Naru made">
-    <div class="poster">
-      <a href="Anime/Anime008.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/nZ7fi29ydKYcnZlQ8afjJ5Easo6.jpg" alt="Zom 100: Zombie ni Naru made">
-      </a>
-    </div>
-    <div class="titulo-serie">Zom 100: Zombie ni Naru made</div>
-  </div>
-  
-  <div class="serie" data-nombre="Dandadan">
-    <div class="poster">
-      <a href="Anime/Anime009.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/ryefC0mqOSzpyTgIS2suZts4Z7H.jpg" alt="Dandadan">
-      </a>
-    </div>
-    <div class="titulo-serie">Dandadan</div>
-  </div>
-  
-  <div class="serie" data-nombre="Dandadan 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime051.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/wQy1dCYgdSwoY78aKFTWFT1xADX.jpg" alt="Dandadan 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Dandadan 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sono Bisque Doll">
-    <div class="poster">
-      <a href="Anime/Anime010.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/rDvGkWwMfgbSK1I6P2h4cTtYoFs.jpg" alt="Sono Bisque Doll">
-      </a>
-    </div>
-    <div class="titulo-serie">Sono Bisque Doll</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sono Bisque Doll Season 2">
-    <div class="poster">
-      <a href="Anime/Anime052.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/ngjecFkfZQltZwCFgvy2hR1f3M8.jpg" alt="Sono Bisque Doll Season 2">
-      </a>
-    </div>
-    <div class="titulo-serie">Sono Bisque Doll Season 2</div>
-  </div>
-  
-  <div class="serie" data-nombre="Fullmetal Alchemist: Brotherhood">
-    <div class="poster">
-      <a href="Anime/Anime011.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/fn2Q1RmSGC7DDEN7YexqvAtuVjN.jpg" alt="Fullmetal Alchemist: Brotherhood">
-      </a>
-    </div>
-    <div class="titulo-serie">Fullmetal Alchemist: Brotherhood</div>
-  </div>
-  
-  <div class="serie" data-nombre="Fullmetal Alchemist: Brotherhood Ovas">
-    <div class="poster">
-      <a href="Anime/Anime012.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/tXtBzlh6eLKSIyc9KUjRa3x0qX6.jpg" alt="Fullmetal Alchemist: Brotherhood Ovas">
-      </a>
-    </div>
-    <div class="titulo-serie">Fullmetal Alchemist: Brotherhood Ovas</div>
-  </div>
-  
-  <div class="serie" data-nombre="Seirei Gensouki">
-    <div class="poster">
-      <a href="Anime/Anime013.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/fVBicvk4yfYXoW77qSSK0kUr8HR.jpg" alt="Seirei Gensouki">
-      </a>
-    </div>
-    <div class="titulo-serie">Seirei Gensouki</div>
-  </div>
-  
-  <div class="serie" data-nombre="Seirei Gensouki 2">
-    <div class="poster">
-      <a href="Anime/Anime04.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/y79y4uTomM5eKVTwsgNQrBitaRh.jpg" alt="Seirei Gensouki 2">
-      </a>
-    </div>
-    <div class="titulo-serie">Seirei Gensouki 2</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kanojo mo Kanojo">
-    <div class="poster">
-      <a href="Anime/Anime015.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/wiEOWqTJ6OkEHMWAhX4r8gC42wX.jpg" alt="Kanojo mo Kanojo">
-      </a>
-    </div>
-    <div class="titulo-serie">Kanojo mo Kanojo</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kanojo mo Kanojo Season 2">
-    <div class="poster">
-      <a href="Anime/Anime016.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/mexwGz6xQ9kw9PMrjw9IJRX0baP.jpg" alt="Kanojo mo Kanojo Season 2">
-      </a>
-    </div>
-    <div class="titulo-serie">Kanojo mo Kanojo Season 2</div>
-  </div>
-  
-  <div class="serie" data-nombre="Mieruko-chan">
-    <div class="poster">
-      <a href="Anime/Anime017.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/oI3XhfpVoXRBdA7orxPsFkKcWKU.jpg" alt="Mieruko-chan">
-      </a>
-    </div>
-    <div class="titulo-serie">Mieruko-chan</div>
-  </div>
-  
-  <div class="serie" data-nombre="Koi wa Sekai Seifuku no Ato de">
-    <div class="poster">
-      <a href="Anime/Anime018.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/c9jMvplVPMcAYlHOvFSOPCmb2Pn.jpg" alt="Koi wa Sekai Seifuku no Ato de">
-      </a>
-    </div>
-    <div class="titulo-serie">Koi wa Sekai Seifuku no Ato de</div>
-  </div>
-  
-  <div class="serie" data-nombre="Isekai Meikyuu de Harem wo">
-    <div class="poster">
-      <a href="Anime/Anime019.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/wPvm5sHwDEoPsu0IIPwt6MlKhqq.jpg" alt="Isekai Meikyuu de Harem wo">
-      </a>
-    </div>
-    <div class="titulo-serie">Isekai Meikyuu de Harem wo</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kaoru Hana wa Rin to Saku">
-    <div class="poster">
-      <a href="Anime/Anime020.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/khxkciCkPVG1c7R00vNZFxqgqFE.jpg" alt="Kaoru Hana wa Rin to Saku">
-      </a>
-    </div>
-    <div class="titulo-serie">Kaoru Hana wa Rin to Saku</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sora no Otoshimono">
-    <div class="poster">
-      <a href="Anime/Anime021.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/3mKQ9faa6JpaRAbsqA3XyjetnC5.jpg" alt="Sora no Otoshimono">
-      </a>
-    </div>
-    <div class="titulo-serie">Sora no Otoshimono</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sora no Otoshimono Forte">
-    <div class="poster">
-      <a href="Anime/Anime022.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/eT2Wq9kSn6pc1SbfyCCITVctVyT.jpg" alt="Sora no Otoshimono Forte">
-      </a>
-    </div>
-    <div class="titulo-serie">Sora no Otoshimono Forte</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sora no Otoshimono: Tokeijikake no Angeloid">
-    <div class="poster">
-      <a href="Anime/Anime023.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/ilsAmVu36ilct2L6EP2GFDJrNaX.jpg" alt="Sora no Otoshimono: Tokeijikake no Angeloid">
-      </a>
-    </div>
-    <div class="titulo-serie">Sora no Otoshimono: Tokeijikake no Angeloid</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sora no Otoshimono Final: Eternal My Master">
-    <div class="poster">
-      <a href="Anime/Anime024.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/jyIFWdaGAhmgRuyLjg7NYqs9SLR.jpg" alt="Sora no Otoshimono Final: Eternal My Master">
-      </a>
-    </div>
-    <div class="titulo-serie">Sora no Otoshimono Final: Eternal My Master</div>
-  </div>
-  
-  <div class="serie" data-nombre="3D Kanojo: Real Girl">
-    <div class="poster">
-      <a href="Anime/Anime025.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/xjaWIdHGtxn1o72PjK3T6k34eYp.jpg" alt="3D Kanojo: Real Girl">
-      </a>
-    </div>
-    <div class="titulo-serie">3D Kanojo: Real Girl</div>
-  </div>
-  
-  <div class="serie" data-nombre="3D Kanojo: Real Girl 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime026.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/6u26NKBhLV0reWT0TkLMUTQ50U1.jpg" alt="3D Kanojo: Real Girl 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">3D Kanojo: Real Girl 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="[Oshi no Ko]">
-    <div class="poster">
-      <a href="Anime/Anime027.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/wXNebTabVlyeRh77uozHWBqbMao.jpg" alt="[Oshi no Ko]">
-      </a>
-    </div>
-    <div class="titulo-serie">[Oshi no Ko]</div>
-  </div>
-  
-  <div class="serie" data-nombre="[Oshi no Ko] 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime053.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/shfu6zBAhRaUG1M0ewUtE9KVSTG.jpg" alt="[Oshi no Ko] 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">[Oshi no Ko] 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="[Oshi no Ko] 3rd Season">
-    <div class="poster">
-      <a href="Anime/Anime054.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/c1ipkPbzRbbUTQfkqLWSxdO50L.jpg" alt="[Oshi no Ko] 3rd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">[Oshi no Ko] 3rd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="2.5-jigen no Ririsa">
-    <div class="poster">
-      <a href="Anime/Anime28.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o27VT52sXxnhI2iWBLLawKsSi3b.jpg" alt="2.5-jigen no Ririsa">
-      </a>
-    </div>
-    <div class="titulo-serie">2.5-jigen no Ririsa</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ijiranaide, Nagatoro-san">
-    <div class="poster">
-      <a href="Anime/Anime029.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/dgupUCYlN1vxDYEcQkOKXecJv86.jpg" alt="Ijiranaide, Nagatoro-san">
-      </a>
-    </div>
-    <div class="titulo-serie">Ijiranaide, Nagatoro-san</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ijiranaide, Nagatoro-san 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime030.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/vUpAjFTTlUXz451Oo8rMEqi5i5w.jpg" alt="Ijiranaide, Nagatoro-san 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Ijiranaide, Nagatoro-san 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ishuzoku Reviewers">
-    <div class="poster">
-      <a href="Anime/Anime031.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/9enqv9UjBLF0Yz1XVgxaofh73FF.jpg" alt="Ishuzoku Reviewers">
-      </a>
-    </div>
-    <div class="titulo-serie">Ishuzoku Reviewers</div>
-  </div>
-  
-  <div class="serie" data-nombre="Nurarihyon no Mago">
-    <div class="poster">
-      <a href="Anime/Anime032.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/AdZkGdqdzHrKnwLOnPJjsgjIvGG.jpg" alt="Nurarihyon no Mago">
-      </a>
-    </div>
-    <div class="titulo-serie">Nurarihyon no Mago</div>
-  </div>
-  
-  <div class="serie" data-nombre="Nurarihyon no Mago: Sennen Makyou">
-    <div class="poster">
-      <a href="Anime/Anime033.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/YauAPfPYczhjtlQ9BpgkAANv0U.jpg" alt="Nurarihyon no Mago: Sennen Makyou">
-      </a>
-    </div>
-    <div class="titulo-serie">Nurarihyon no Mago: Sennen Makyou</div>
-  </div>
-  
-  <div class="serie" data-nombre="Netoge no Yome wa Onnanoko">
-    <div class="poster">
-      <a href="Anime/Anime034.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/l12unnbaLLnm4bHpNRZ3K0EkTVt.jpg" alt="Netoge no Yome wa Onnanoko">
-      </a>
-    </div>
-    <div class="titulo-serie">Netoge no Yome wa Onnanoko</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kaifuku Jutsushi no Yarinaoshi">
-    <div class="poster">
-      <a href="Anime/Anime035.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/sb6OQJVd14ab97m5THQU2lPHGkq.jpg" alt="Kaifuku Jutsushi no Yarinaoshi">
-      </a>
-    </div>
-    <div class="titulo-serie">Kaifuku Jutsushi no Yarinaoshi</div>
-  </div>
-  
-  <div class="serie" data-nombre="Mangaka-san to Assistant-san to">
-    <div class="poster">
-      <a href="Anime/Anime036.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/dAWK5QcqhLXVzhTXof0265mh08g.jpg" alt="Mangaka-san to Assistant-san to">
-      </a>
-    </div>
-    <div class="titulo-serie">Mangaka-san to Assistant-san to</div>
-  </div>
-  
-  <div class="serie" data-nombre="Hyouka">
-    <div class="poster">
-      <a href="Anime/Anime037.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o9SM5Bljnb8IokMbdp1Xij6gMxS.jpg" alt="Hyouka">
-      </a>
-    </div>
-    <div class="titulo-serie">Hyouka</div>
-  </div>
-  
-  <div class="serie" data-nombre="Hyouka: Motsubeki Mono wa">
-    <div class="poster">
-      <a href="Anime/Anime038.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/kv1ZKF46XB83HVt6hvYfgLCfszF.jpg" alt="Hyouka: Motsubeki Mono wa">
-      </a>
-    </div>
-    <div class="titulo-serie">Hyouka: Motsubeki Mono wa</div>
-  </div>
-  
-  <div class="serie" data-nombre="Rurouni Kenshin: Meiji Kenkaku">
-    <div class="poster">
-      <a href="Anime/Anime039.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/AiXvvZfkjxbcNPyBvrttW15cac6.jpg" alt="Rurouni Kenshin: Meiji Kenkaku">
-      </a>
-    </div>
-    <div class="titulo-serie">Rurouni Kenshin: Meiji Kenkaku</div>
-  </div>
-  
-  <div class="serie" data-nombre="Rurouni Kenshin: Meiji Kenkaku">
-    <div class="poster">
-      <a href="Anime/Anime055.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/c8fuok6u7EVg6yDcyATp8v7ixSF.jpg" alt="Rurouni Kenshin: Meiji Kenkaku">
-      </a>
-    </div>
-    <div class="titulo-serie">Rurouni Kenshin: Meiji Kenkaku</div>
-  </div>
-  
-  <div class="serie" data-nombre="Rokudenashi Majutsu Koushi">
-    <div class="poster">
-      <a href="Anime/Anime040.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/drBuXuI6D7d7n0YntzTmLafQPJf.jpg" alt="Rokudenashi Majutsu Koushi">
-      </a>
-    </div>
-    <div class="titulo-serie">Rokudenashi Majutsu Koushi</div>
-  </div>
-  
-  <div class="serie" data-nombre="Plunderer">
-    <div class="poster">
-      <a href="Anime/Anime041.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/6AONX43QYkW5SQqz8lbWCgQrtcm.jpg" alt="Plunderer">
-      </a>
-    </div>
-    <div class="titulo-serie">Plunderer</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sword Art Online">
-    <div class="poster">
-      <a href="Anime/Anime042.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/htNohqrYEwuz4fCa9ATVF90s58S.jpg" alt="Sword Art Online">
-      </a>
-    </div>
-    <div class="titulo-serie">Sword Art Online</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sword Art Online II">
-    <div class="poster">
-      <a href="Anime/Anime043.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/159xYYOLif7lTJHoAbR1vBrKFIS.jpg" alt="Sword Art Online II">
-      </a>
-    </div>
-    <div class="titulo-serie">Sword Art Online II</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sword Art Online: Alicization">
-    <div class="poster">
-      <a href="Anime/Anime044.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/ypwJXkjc9cpH1r5TxDXUWflbq2x.jpg" alt="Sword Art Online: Alicization">
-      </a>
-    </div>
-    <div class="titulo-serie">Sword Art Online: Alicization</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sword Art Online: Alicization - War">
-    <div class="poster">
-      <a href="Anime/Anime045.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/jHMh3aXfSzYqvynAgXggoT4ilNa.jpg" alt="Sword Art Online: Alicization - War">
-      </a>
-    </div>
-    <div class="titulo-serie">Sword Art Online: Alicization - War</div>
-  </div>
-  
-  <div class="serie" data-nombre="Azur Lane">
-    <div class="poster">
-      <a href="Anime/Anime046.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/gXwJAE9DnuP3wiuZPaZpnNaiE5h.jpg" alt="Azur Lane">
-      </a>
-    </div>
-    <div class="titulo-serie">Azur Lane</div>
-  </div>
-  
-  <div class="serie" data-nombre="Azur Lane: Bisoku Zenshin!">
-    <div class="poster">
-      <a href="Anime/Anime047.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/3PkcQPUztJIldbU19o86P5fTCgh.jpg" alt="Azur Lane: Bisoku Zenshin!">
-      </a>
-    </div>
-    <div class="titulo-serie">Azur Lane: Bisoku Zenshin!</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ayakashi Triangle">
-    <div class="poster">
-      <a href="Anime/Anime048.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/7THh6KLjxIXCQcVxSZCr8hyJThS.jpg" alt="Ayakashi Triangle">
-      </a>
-    </div>
-    <div class="titulo-serie">Ayakashi Triangle</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ayakashi Triangle OVA">
-    <div class="poster">
-      <a href="Anime/Anime056.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/zVdJ5tas1q6EIBnCnY8pXKHLfk0.jpg" alt="Ayakashi Triangle OVA">
-      </a>
-    </div>
-    <div class="titulo-serie">Ayakashi Triangle OVA</div>
-  </div>
-  
-  <div class="serie" data-nombre="Tomodachi no Imouto ga Ore">
-    <div class="poster">
-      <a href="Anime/Anime057.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/qA9FF0VXGniJGAdc9ieiQNMPKIc.jpg" alt="Tomodachi no Imouto ga Ore">
-      </a>
-    </div>
-    <div class="titulo-serie">Tomodachi no Imouto ga Ore</div>
-  </div>
-  
-  <div class="serie" data-nombre="Chainsaw Man">
-    <div class="poster">
-      <a href="Anime/Anime058.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/yVtx7Xn9UxNJqvG2BkvhCcmed9S.jpg" alt="Chainsaw Man">
-      </a>
-    </div>
-    <div class="titulo-serie">Chainsaw Man</div>
-  </div>
-  
-  <div class="serie" data-nombre="Chotto dake Ai ga Omoi Dark Elf">
-    <div class="poster">
-      <a href="Anime/Anime059.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/br6b3hhZQYOyN6zKS3INNxuLjla.jpg" alt="Chotto dake Ai ga Omoi Dark Elf">
-      </a>
-    </div>
-    <div class="titulo-serie">Chotto dake Ai ga Omoi Dark Elf</div>
-  </div>
-  
-  <div class="serie" data-nombre="Watashi ga Motete Dousunda">
-    <div class="poster">
-      <a href="Anime/Anime060.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/3GPjnbeDjwKYIs2DYZIpSWWllOg.jpg" alt="Watashi ga Motete Dousunda">
-      </a>
-    </div>
-    <div class="titulo-serie">Watashi ga Motete Dousunda</div>
-  </div>
-  
-  <div class="serie" data-nombre="Sounan desu ka?">
-    <div class="poster">
-      <a href="Anime/Anime061.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/tsEyKSoiDMdbaEavoXRC5DERgAV.jpg" alt="Sounan desu ka?">
-      </a>
-    </div>
-    <div class="titulo-serie">Sounan desu ka?</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ruri no Houseki">
-    <div class="poster">
-      <a href="Anime/Anime062.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/wanTEkqv7bfKPRB4MyemYjnmXs.jpg" alt="Ruri no Houseki">
-      </a>
-    </div>
-    <div class="titulo-serie">Ruri no Houseki</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ranma ½ (2024)">
-    <div class="poster">
-      <a href="Anime/Anime063.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/1C4HtKv13BQnhofwnPZiyfti5aC.jpg" alt="Ranma ½ (2024)">
-      </a>
-    </div>
-    <div class="titulo-serie">Ranma ½ (2024)</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ranma ½ (2024) 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime064.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/l2FUClGccbPylGM680ux0KiRNsi.jpg" alt="Ranma ½ (2024) 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Ranma ½ (2024) 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ame to Kimi to">
-    <div class="poster">
-      <a href="Anime/Anime065.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/5k2X8QAmqHULiZPGoqCIFOI9gwz.jpg" alt="Ame to Kimi to">
-      </a>
-    </div>
-    <div class="titulo-serie">Ame to Kimi to</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ameku Takao no Suiri Karte">
-    <div class="poster">
-      <a href="Anime/Anime066.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/ukyIdEgqRKfovtFm9NzUfrIdm8y.jpg" alt="Ameku Takao no Suiri Karte">
-      </a>
-    </div>
-    <div class="titulo-serie">Ameku Takao no Suiri Karte</div>
-  </div>
-  
-  <div class="serie" data-nombre="Haite Kudasai, Takamine-san">
-    <div class="poster">
-      <a href="Anime/Anime067.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/kxktQBr7EsUjREK6BkLaaZDhun8.jpg" alt="Haite Kudasai, Takamine-san">
-      </a>
-    </div>
-    <div class="titulo-serie">Haite Kudasai, Takamine-san</div>
-  </div>
-  
-  <div class="serie" data-nombre="Hige wo Soru. Soshite Joshikousei">
-    <div class="poster">
-      <a href="Anime/Anime068.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/gGApPvnDZt2VeUYdUcpPDH8uObi.jpg" alt="Hige wo Soru. Soshite Joshikousei">
-      </a>
-    </div>
-    <div class="titulo-serie">Hige wo Soru. Soshite Joshikousei</div>
-  </div>
-  
-  <div class="serie" data-nombre="Spy x Family">
-    <div class="poster">
-      <a href="Anime/Anime069.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/3r4LYFuXrg3G8fepysr4xSLWnQL.jpg" alt="Spy x Family">
-      </a>
-    </div>
-    <div class="titulo-serie">Spy x Family</div>
-  </div>
-  
-  <div class="serie" data-nombre="Spy x Family Season 2">
-    <div class="poster">
-      <a href="Anime/Anime070.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/vQ41UX6Ls7wez9C5WZwkpLNjaF5.jpg" alt="Spy x Family Season 2">
-      </a>
-    </div>
-    <div class="titulo-serie">Spy x Family Season 2</div>
-  </div>
-  
-  <div class="serie" data-nombre="Spy x Family Season 3">
-    <div class="poster">
-      <a href="Anime/Anime071.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/k1lvoAKlHLrB0vlW3l6AZJMGlk4.jpg" alt="Spy x Family Season 3">
-      </a>
-    </div>
-    <div class="titulo-serie">Spy x Family Season 3</div>
-  </div>
-  
-  <div class="serie" data-nombre="Eromanga-sensei">
-    <div class="poster">
-      <a href="Anime/Anime072.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/fJZLob1SkfUQ7PXry6I345dIuVn.jpg" alt="Eromanga-sensei">
-      </a>
-    </div>
-    <div class="titulo-serie">Eromanga-sensei</div>
-  </div>
-  
-  <div class="serie" data-nombre="Eromanga-sensei OVAS">
-    <div class="poster">
-      <a href="Anime/Anime073.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/ix84I8jwRndinH4K0YIwu7gimIR.jpg" alt="Eromanga-sensei OVAS">
-      </a>
-    </div>
-    <div class="titulo-serie">Eromanga-sensei OVAS</div>
-  </div>
-  
-  <div class="serie" data-nombre="Tokyo Ghoul">
-    <div class="poster">
-      <a href="Anime/Anime074.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/5XBk7T4NsGeN9RG39y2nU6gRWQl.jpg" alt="Tokyo Ghoul">
-      </a>
-    </div>
-    <div class="titulo-serie">Tokyo Ghoul</div>
-  </div>
-  
-  <div class="serie" data-nombre="Tokyo Ghoul 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime075.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/12GKO6Ql5teu3f04BfxNtFP4nOl.jpg" alt="Tokyo Ghoul 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Tokyo Ghoul 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Tokyo Ghoul:re">
-    <div class="poster">
-      <a href="Anime/Anime076.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/nzeAClk7gFTw7FN0ubJNKw7JydI.jpg" alt="Tokyo Ghoul:re">
-      </a>
-    </div>
-    <div class="titulo-serie">Tokyo Ghoul:re</div>
-  </div>
-  
-  <div class="serie" data-nombre="Tokyo Ghoul:re 2nd Season">
-    <div class="poster">
-      <a href="Anime/Anime077.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/2EpqEQjsanxlL0SV2zVCHzuNkGu.jpg" alt="Tokyo Ghoul:re 2nd Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Tokyo Ghoul:re 2nd Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Shingeki no Kyojin">
-    <div class="poster">
-      <a href="Anime/Anime078.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/7dHciFZJOI2FFwxwc3HAxp2vVPQ.jpg" alt="Shingeki no Kyojin">
-      </a>
-    </div>
-    <div class="titulo-serie">Shingeki no Kyojin</div>
-  </div>
-  
-  <div class="serie" data-nombre="Shingeki no Kyojin Season 2">
-    <div class="poster">
-      <a href="Anime/Anime079.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/bLqYcJj7X9WLvq882Waiw8kdA1s.jpg" alt="Shingeki no Kyojin Season 2">
-      </a>
-    </div>
-    <div class="titulo-serie">Shingeki no Kyojin Season 2</div>
-  </div>
-  
-  <div class="serie" data-nombre="Shingeki no Kyojin Season 3">
-    <div class="poster">
-      <a href="Anime/Anime080.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/bXIPmPtgagW7VmrZB1SzHZT6nBF.jpg" alt="Shingeki no Kyojin Season 3">
-      </a>
-    </div>
-    <div class="titulo-serie">Shingeki no Kyojin Season 3</div>
-  </div>
-  
-  <div class="serie" data-nombre="Shingeki no Kyojin: The Final Season">
-    <div class="poster">
-      <a href="Anime/Anime081.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/rXvPQRqvMIIQoNxOGqQqptMLCdY.jpg" alt="Shingeki no Kyojin: The Final Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Shingeki no Kyojin: The Final Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Shingeki no Kyojin: The Final Season">
-    <div class="poster">
-      <a href="Anime/Anime082.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/y4yOyiURGUfRZO0WRHuA8BFsb9M.jpg" alt="Shingeki no Kyojin: The Final Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Shingeki no Kyojin: The Final Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Shingeki no Kyojin Movie: Kanketsu-hen">
-    <div class="poster">
-      <a href="Anime/Anime083.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/gzs2XMWatrPjVJputJUugbKA4Z.jpg" alt="Shingeki no Kyojin Movie: Kanketsu-hen">
-      </a>
-    </div>
-    <div class="titulo-serie">Shingeki no Kyojin Movie: Kanketsu-hen</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ganbare Douki-chan">
-    <div class="poster">
-      <a href="Anime/Anime084.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/n9pziCFjNXrnXzwbpjEb5clvh9Y.jpg" alt="Ganbare Douki-chan">
-      </a>
-    </div>
-    <div class="titulo-serie">Ganbare Douki-chan</div>
-  </div>
-  
-  <div class="serie" data-nombre="Yomi no Tsugai">
-    <div class="poster">
-      <a href="Anime/Anime085.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/eNy4CnUcAAkYFOlhDbHyQzSc7Wj.jpg" alt="Yomi no Tsugai">
-      </a>
-    </div>
-    <div class="titulo-serie">Yomi no Tsugai</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kimetsu no Yaiba">
-    <div class="poster">
-      <a href="Anime/Anime086.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/2sTUdQE5TNnm2E5eXp1bHLCDRdH.jpg" alt="Kimetsu no Yaiba">
-      </a>
-    </div>
-    <div class="titulo-serie">Kimetsu no Yaiba</div>
+<main class="catalog-section">
+
+  <div class="catalog-heading">
+    <h2><span>▌</span>Catálogo</h2>
+    <div class="catalog-label"></div>
   </div>
-  
-  <div class="serie" data-nombre="Kimetsu no Yaiba 2ND Season">
-    <div class="poster">
-      <a href="Anime/Anime087.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/hyRQGEe0IA0Ifsakgq3VQO9r612.jpg" alt="Kimetsu no Yaiba 2ND Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Kimetsu no Yaiba 2ND Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kimetsu no Yaiba 3ND Season">
-    <div class="poster">
-      <a href="Anime/Anime088.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/lFujJbebZd2RMixwOoHcDxa8VZL.jpg" alt="Kimetsu no Yaiba 3ND Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Kimetsu no Yaiba 3ND Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kimetsu no Yaiba 4ND Season">
-    <div class="poster">
-      <a href="Anime/Anime089.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/2eU5SQ4EDIomK7jmHkz0Py2AwRu.jpg" alt="Kimetsu no Yaiba 4ND Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Kimetsu no Yaiba 4ND Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kimetsu no Yaiba 5ND Season">
-    <div class="poster">
-      <a href="Anime/Anime090.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/mR02dQFzqwxcSOZjHNDOAc0m3AT.jpg" alt="Kimetsu no Yaiba 5ND Season">
-      </a>
-    </div>
-    <div class="titulo-serie">Kimetsu no Yaiba 5ND Season</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kimetsu no Yaiba Movie: Mugen Jou-hen">
-    <div class="poster">
-      <a href="Movie/AMovie001.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/qjyWDOYokheTTWLMzwJAuvSJeYg.jpg" alt="Kimetsu no Yaiba Movie: Mugen Jou-hen">
-      </a>
-    </div>
-    <div class="titulo-serie">Kimetsu no Yaiba Movie: Mugen Jou-hen</div>
-  </div>
-  
-  <div class="serie" data-nombre="Kiseijuu: Sei no Kakuritsu">
-    <div class="poster">
-      <a href="Anime/Anime091.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/vvCFaIW2HHvrphidutXzwmT2Bvl.jpg" alt="Kiseijuu: Sei no Kakuritsu">
-      </a>
-    </div>
-    <div class="titulo-serie">Kiseijuu: Sei no Kakuritsu</div>
-  </div>
-  
-  <div class="serie" data-nombre="Bleach: Sennen Kessen-hen">
-    <div class="poster">
-      <a href="Anime/Anime092.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/17cMwXJJe2VLfy2Al1x2HFLTWTY.jpg" alt="Bleach: Sennen Kessen-hen">
-      </a>
-    </div>
-    <div class="titulo-serie">Bleach: Sennen Kessen-hen</div>
-  </div>
-  
-  <div class="serie" data-nombre="Bleach: Sennen Kessen-hen - Ketsubetsu-tan">
-    <div class="poster">
-      <a href="Anime/Anime093.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/vdWSv1yyqQLz9POkbUyKEmAkJOM.jpg" alt="Bleach: Sennen Kessen-hen - Ketsubetsu-tan">
-      </a>
-    </div>
-    <div class="titulo-serie">Bleach: Sennen Kessen-hen - Ketsubetsu-tan</div>
-  </div>
-  
-  <div class="serie" data-nombre="Bleach: Sennen Kessen-hen - Soukoku-tan">
-    <div class="poster">
-      <a href="Anime/Anime094.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/gVMD2GAaJoaioC5N6vHfY9ykEmn.jpg" alt="Bleach: Sennen Kessen-hen - Soukoku-tan">
-      </a>
-    </div>
-    <div class="titulo-serie">Bleach: Sennen Kessen-hen - Soukoku-tan</div>
-  </div>
-  
-  <div class="serie" data-nombre="Ryza no Atelier: Tokoyami no Joou">
-    <div class="poster">
-      <a href="Anime/Anime095.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/9jKPfjNCJycFys8iasWXZJbpRFp.jpg" alt="Ryza no Atelier: Tokoyami no Joou">
-      </a>
-    </div>
-    <div class="titulo-serie">Ryza no Atelier: Tokoyami no Joou</div>
-  </div>
-  
-  <div class="serie" data-nombre="Tonari no Seki-kun">
-    <div class="poster">
-      <a href="Anime/Anime096.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/4c127DodVWctHKyGsiA3d5RGvb.jpg" alt="Tonari no Seki-kun">
-      </a>
-    </div>
-    <div class="titulo-serie">Tonari no Seki-kun</div>
-  </div>
-  
-  <div class="serie" data-nombre="Tomo-chan wa Onnanoko!">
-    <div class="poster">
-      <a href="Anime/Anime097.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/i8PkIciLlFx096VZmdJilnZEBuU.jpg" alt="Tomo-chan wa Onnanoko!">
-      </a>
-    </div>
-    <div class="titulo-serie">Tomo-chan wa Onnanoko!</div>
-  </div>
-  
-  <div class="serie" data-nombre="Watashi no Shiawase na Kekkon">
+
+  <div id="mensaje-vacio">No se encontraron series.</div>
+
+  <div class="catalogo" id="catalogo">
+
+<div class="serie"
+     data-id="209867"
+     data-tipo="tv"
+     data-nombre="Sousou no Frieren"
+     data-poster="https://image.tmdb.org/t/p/w500/dDRiOkCBCkd7w6ysMFr39G16opQ.jpg">
     <div class="poster">
-      <a href="Anime/Anime098.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/1pvRlRaa63917UnIuKuQEbGMC6e.jpg" alt="Watashi no Shiawase na Kekkon">
-      </a>
+        <a href="Anime/Anime001.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Watashi no Shiawase na Kekkon</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Watashi no Shiawase na Kekkon OVA">
+  <div class="serie"
+     data-id="127532"
+     data-tipo="tv"
+     data-nombre="Solo Leveling"
+     data-poster="https://image.tmdb.org/t/p/w500/aANgCyN1bRtOp3gvyYuU5kQFp3q.jpg">
     <div class="poster">
-      <a href="Anime/Anime099.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/qlXjOOIAfn953Xu6irTCoh5KmmH.jpg" alt="Watashi no Shiawase na Kekkon OVA">
-      </a>
+        <a href="Anime/Anime002.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Watashi no Shiawase na Kekkon OVA</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Watashi no Shiawase na Kekkon 2nd Season">
+  <div class="serie"
+     data-id="312359"
+     data-tipo="tv"
+     data-nombre="Dragon Ball Super: Beerus"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime100.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/A11kPLG4gRwBBnMB01OLiGl9ubX.jpg" alt="Watashi no Shiawase na Kekkon 2nd Season">
-      </a>
+        <a href="Anime/Anime003.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Watashi no Shiawase na Kekkon 2nd Season</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Vampire Knight">
+  <div class="serie"
+     data-id="249907"
+     data-tipo="tv"
+     data-nombre="Yuusha-kei ni Shosu: Choubatsu Yuusha 9004-tai Keimu Kiroku"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime101.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/cD7fAY2SKCQYbFPQ2tU02MctDO5.jpg" alt="Vampire Knight">
-      </a>
+        <a href="Anime/Anime004.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Vampire Knight</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Vampire Knight Guilty">
+  <div class="serie"
+     data-id="236994"
+     data-tipo="tv"
+     data-nombre="Dragon Ball Daima">
     <div class="poster">
-      <a href="Anime/Anime102.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/lJ1fLgg2uXYh0pQoPtwML6wl4ru.jpg" alt="Vampire Knight Guilty">
-      </a>
+        <a href="Anime/Anime005.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Vampire Knight Guilty</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Vampire Knight: Gekiai no Portrait">
+  <div class="serie"
+     data-id="224753"
+     data-tipo="tv"
+     data-nombre="Giji Harem">
     <div class="poster">
-      <a href="Anime/Anime103.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/lUQPXfiX9jXEgE6aDBnFBe7sgWE.jpg" alt="Vampire Knight: Gekiai no Portrait">
-      </a>
+        <a href="Anime/Anime006.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Vampire Knight: Gekiai no Portrait</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Unnamed Memory">
+  <div class="serie"
+     data-id="259819"
+     data-tipo="tv"
+     data-nombre="Rooster Fighter">
     <div class="poster">
-      <a href="Anime/Anime104.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/2h67cW61TtPdl6R41TkbTJv4Xiz.jpg" alt="Unnamed Memory">
-      </a>
+        <a href="Anime/Anime007.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Unnamed Memory</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Unnamed Memory Act.2">
+  <div class="serie"
+     data-id="217766"
+     data-tipo="tv"
+     data-nombre="Zom 100: Zombie ni Naru made ni Shitai 100 no Koto">
     <div class="poster">
-      <a href="Anime/Anime105.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/nUNUTrbZXt3fV876ce8yAJpxoZ8.jpg" alt="Unnamed Memory Act.2">
-      </a>
+        <a href="Anime/Anime008.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Unnamed Memory Act.2</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Okusama ga Seitokaichou!">
+  <div class="serie"
+     data-id="240411"
+     data-tipo="tv"
+     data-nombre="Dandadan"
+     data-poster="https://image.tmdb.org/t/p/w500/ryefC0mqOSzpyTgIS2suZts4Z7H.jpg">
     <div class="poster">
-      <a href="Anime/Anime106.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/bpJhlVuvCilCjwt2t6DVsGWT85v.jpg" alt="Okusama ga Seitokaichou!">
-      </a>
+        <a href="Anime/Anime009.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Okusama ga Seitokaichou!</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Okusama ga Seitokaichou! OVA">
+  <div class="serie"
+     data-id="123249"
+     data-tipo="tv"
+     data-nombre="Sono Bisque Doll wa Koi wo Suru"
+     data-poster="https://image.tmdb.org/t/p/w500/rDvGkWwMfgbSK1I6P2h4cTtYoFs.jpg">
     <div class="poster">
-      <a href="Anime/Anime107.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/7HGRm5SgQSHmaH3C3SgV9mZXfa3.jpg" alt="Okusama ga Seitokaichou! OVA">
-      </a>
+        <a href="Anime/Anime010.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Okusama ga Seitokaichou! OVA</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Okusama ga Seitokaichou!+!">
+  <div class="serie"
+     data-id="31911"
+     data-tipo="tv"
+     data-nombre="Fullmetal Alchemist: Brotherhood">
     <div class="poster">
-      <a href="Anime/Anime108.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/ne7NUXoAVBWlJoP9UfD4r8oangf.jpg" alt="Okusama ga Seitokaichou!+!">
-      </a>
+        <a href="Anime/Anime011.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Okusama ga Seitokaichou!+!</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Otonari no Tenshi-sama ni Itsunomanika">
+  <div class="serie"
+     data-id="1311031"
+     data-tipo="movie"
+     data-nombre="Kimetsu no Yaiba Movie: Mugen Jou-hen"
+     data-poster="https://image.tmdb.org/t/p/w500/qjyWDOYokheTTWLMzwJAuvSJeYg.jpg">
     <div class="poster">
-      <a href="Anime/Anime109.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/mRkGbf2HPyHdOcrD7iTjqzrwscS.jpg" alt="Otonari no Tenshi-sama ni Itsunomanika">
-      </a>
+        <a href="Movie/AMovie001.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Otonari no Tenshi-sama ni Itsunomanika</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Otonari no Tenshi-sama ni Itsunomanika 2ND SEASON">
+  <div class="serie"
+     data-id="507732"
+     data-tipo="movie"
+     data-nombre="Shinmai Maou no Testament Departures"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime110.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/pjNFTabj2mXUGquE8Oj3buPeKvQ.jpg" alt="Otonari no Tenshi-sama ni Itsunomanika 2ND SEASON">
-      </a>
+        <a href="Movie/AMovie002.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Otonari no Tenshi-sama ni Itsunomanika 2ND SEASON</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Lovely★Complex">
+  <div class="serie"
+     data-id="610150"
+     data-tipo="movie"
+     data-nombre="Dragon Ball Super: Super Hero"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime111.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/dhadiTPPbM1m6eyBKwMr10CYLut.jpg" alt="Lovely★Complex">
-      </a>
+        <a href="Movie/AMovie003.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Lovely★Complex</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Lycoris Recoil">
+  <div class="serie"
+     data-id="1218925"
+     data-tipo="movie"
+     data-nombre="Chainsaw Man Movie: Reze-hen"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime112.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/1GJMVzfL7lRy4XqvS8UjsX2tzHt.jpg" alt="Lycoris Recoil">
-      </a>
+        <a href="Movie/AMovie004.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Lycoris Recoil</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Lycoris Recoil: OVAS">
+  <div class="serie"
+     data-id="1333100"
+     data-tipo="movie"
+     data-nombre="Shingeki no Kyojin Movie: Kanketsu-hen - The Last Attack"
+     data-poster="https://image.tmdb.org/t/p/w500/gzs2XMWatrPjVJputJUugbKA4Z.jpg">
     <div class="poster">
-      <a href="Anime/Anime113.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/vrBfCXuI9c0UY5K1xlp57uBZPyD.jpg" alt="Lycoris Recoil: OVAS">
-      </a>
+        <a href="Movie/AMovie005.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Lycoris Recoil: OVAS</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Jahy-sama wa Kujikenai!">
+  <div class="serie"
+     data-id="1530941"
+     data-tipo="movie"
+     data-nombre="Gintama Movie 3: Yoshiwara Daienjou"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime114.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/4C8Eek9rDJB5Sfz6qlcYQFbcoYX.jpg" alt="Jahy-sama wa Kujikenai!">
-      </a>
+        <a href="Movie/AMovie06.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Jahy-sama wa Kujikenai!</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Jiisan Baasan Wakagaeru">
+  <div class="serie"
+     data-id="31911"
+     data-tipo="tv"
+     data-nombre="Fullmetal Alchemist: Brotherhood Ovas"
+     data-poster="https://image.tmdb.org/t/p/w500/kjoGxuVepL2mFTUtdMGF6VvRv25.jpg">
     <div class="poster">
-      <a href="Anime/Anime115.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/8U1WYWvHUV796xbULylzvCuKffK.jpg" alt="Jiisan Baasan Wakagaeru">
-      </a>
+        <a href="Anime/Anime012.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Jiisan Baasan Wakagaeru</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Super no Ura de Yani Suu Futari Mini">
+  <div class="serie"
+     data-id="113808"
+     data-tipo="tv"
+     data-nombre="Seirei Gensouki"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime116.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/zcDIM3uRmO9XIiujy5CHiH1iaQO.jpg" alt="Super no Ura de Yani Suu Futari Mini">
-      </a>
+        <a href="Anime/Anime013.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Super no Ura de Yani Suu Futari Mini</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Devil May Cry 2025">
+  <div class="serie"
+     data-id="113808"
+     data-tipo="tv"
+     data-nombre="Seirei Gensouki 2"
+     data-poster="https://image.tmdb.org/t/p/w500/t3He30C06xhkmgTr4ornPvqHKt0.jpg">
     <div class="poster">
-      <a href="Anime/Anime117.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/mX9tqfpjqwreONJHhap7SnSSowe.jpg" alt="Devil May Cry 2025">
-      </a>
+        <a href="Anime/Anime014.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Devil May Cry 2025</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Devil May Cry 2026">
+  <div class="serie"
+     data-id="113137"
+     data-tipo="tv"
+     data-nombre="Kanojo mo Kanojo"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime118.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/dpBhVJXHWm6ApO013ZdHcINnHU8.jpg" alt="Devil May Cry 2026">
-      </a>
+        <a href="Anime/Anime015.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Devil May Cry 2026</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Mato Seihei no Slave">
+  <div class="serie"
+     data-id="113137"
+     data-tipo="tv"
+     data-nombre="Kanojo mo Kanojo Season 2"
+     data-poster="https://image.tmdb.org/t/p/w500/mexwGz6xQ9kw9PMrjw9IJRX0baP.jpg">
     <div class="poster">
-      <a href="Anime/Anime119.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/iNbMPv8sMHigIDuIpotcrNzJwC.jpg" alt="Mato Seihei no Slave">
-      </a>
+        <a href="Anime/Anime016.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Mato Seihei no Slave</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Mato Seihei no Slave 2">
+  <div class="serie"
+     data-id="121078"
+     data-tipo="tv"
+     data-nombre="Mieruko-chan"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime120.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/kY47zKsZirB8S7xWjVUGAeWsWVR.jpg" alt="Mato Seihei no Slave 2">
-      </a>
+        <a href="Anime/Anime017.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Mato Seihei no Slave 2</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Mushoku Tensei: Isekai Ittara Honki Dasu">
+  <div class="serie"
+     data-id="122287"
+     data-tipo="tv"
+     data-nombre="Koi wa Sekai Seifuku no Ato de"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime121.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/oNQ1wrXXV0JLoumxSjhWk7th9a6.jpg" alt="Mushoku Tensei: Isekai Ittara Honki Dasu">
-      </a>
+        <a href="Anime/Anime018.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Mushoku Tensei: Isekai Ittara Honki Dasu</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Mushoku Tensei II: Isekai Ittara Honki Dasu">
+  <div class="serie"
+     data-id="114477"
+     data-tipo="tv"
+     data-nombre="Isekai Meikyuu de Harem wo"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime122.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/4QXhxdeA4ahGVIBlp7xRkIyzCTa.jpg" alt="Mushoku Tensei II: Isekai Ittara Honki Dasu">
-      </a>
+        <a href="Anime/Anime019.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Mushoku Tensei II: Isekai Ittara Honki Dasu</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Mushoku Tensei III: Isekai Ittara Honki Dasu">
+  <div class="serie"
+     data-id="271607"
+     data-tipo="tv"
+     data-nombre="Kaoru Hana wa Rin to Saku"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime123.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/tn2mxPYSSUPHgfcAe5SCga1DO0i.jpg" alt="Mushoku Tensei III: Isekai Ittara Honki Dasu">
-      </a>
+        <a href="Anime/Anime020.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Mushoku Tensei III: Isekai Ittara Honki Dasu</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Ookami Shoujo to Kuro Ouji">
+  <div class="serie"
+     data-id="37437"
+     data-tipo="tv"
+     data-nombre="Sora no Otoshimono"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime124.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/3Ivu5cl4B61BaF8wmjgmirOh3I7.jpg" alt="Ookami Shoujo to Kuro Ouji">
-      </a>
+        <a href="Anime/Anime021.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Ookami Shoujo to Kuro Ouji</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Ookami Shoujo to Kuro Ouji OVA">
+  <div class="serie"
+     data-id="37437"
+     data-tipo="tv"
+     data-nombre="Sora no Otoshimono Forte"
+     data-poster="https://image.tmdb.org/t/p/w500/eT2Wq9kSn6pc1SbfyCCITVctVyT.jpg">
     <div class="poster">
-      <a href="Anime/Anime125.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/zaspIp7AwB4WKH4y07iPvSasf1U.jpg" alt="Ookami Shoujo to Kuro Ouji OVA">
-      </a>
+        <a href="Anime/Anime022.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Ookami Shoujo to Kuro Ouji OVA</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Rosario to Vampire">
+  <div class="serie"
+     data-id="37437"
+     data-tipo="tv"
+     data-nombre="Sora no Otoshimono Ova"
+     data-poster="https://image.tmdb.org/t/p/w500/mYTeWvVh8TJ7LJjWKpa73Ze83Re.jpg">
     <div class="poster">
-      <a href="Anime/Anime126.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/2J68l5TWJv7bw5YO9ApVJLNgVyc.jpg" alt="Rosario to Vampire">
-      </a>
+        <a href="Anime/Anime023.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Rosario to Vampire</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Rosario to Vampire Capu2">
+  <div class="serie"
+     data-id="95170"
+     data-tipo="movie"
+     data-nombre="Sora no Otoshimono: Tokeijikake no Angeloid"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime127.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/shtGnKDNHNkudG6dbMtPMRHcuYQ.jpg" alt="Rosario to Vampire Capu2">
-      </a>
+        <a href="Movie/AMovie007.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Rosario to Vampire Capu2</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Shinmai Maou no Testament">
+  <div class="serie"
+     data-id="246464"
+     data-tipo="movie"
+     data-nombre="Sora no Otoshimono Final: Eternal My Master"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime128.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/rMghV11R38JaDKnmpPkc2LwXOWh.jpg" alt="Shinmai Maou no Testament">
-      </a>
+        <a href="Movie/AMovie008.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Shinmai Maou no Testament</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Shinmai Maou no Testament OVA">
+  <div class="serie"
+     data-id="283938"
+     data-tipo="tv"
+     data-nombre="Seitokai ni mo Ana wa Aru!"
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime129.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/vhY9izvtYAxw59O8RDlVF59H0fh.jpg" alt="Shinmai Maou no Testament OVA">
-      </a>
+        <a href="Anime/Anime024.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Shinmai Maou no Testament OVA</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Shinmai Maou no Testament Burst">
+  <div class="serie"
+     data-id="395"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime130.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/jT4KBdBjrG5bm01CT6KdK5dQeek.jpg" alt="Shinmai Maou no Testament Burst">
-      </a>
+        <a href="Movies/Mov033.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Shinmai Maou no Testament Burst</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Shinmai Maou no Testament Burst OVA">
+  <div class="serie"
+     data-id="502356"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime131.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/lSW3riH1RZ9pz4XHaWAMPqZF7H3.jpg" alt="Shinmai Maou no Testament Burst OVA">
-      </a>
+        <a href="Movies/Mov034.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Shinmai Maou no Testament Burst OVA</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Shinmai Maou no Testament Departures">
+  <div class="serie"
+     data-id="1234821"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Movie/AMovie002.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/aKt2UZ8auyRGYoNMcLajmwgLxoJ.jpg" alt="Shinmai Maou no Testament Departures">
-      </a>
+        <a href="Movies/Mov035.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Shinmai Maou no Testament Departures</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Dragon Ball Super: Broly">
+  <div class="serie"
+     data-id="1061474"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Latino/ALatino002.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/5vx8zZ7fDsA8KMO6fiVs3pZmNWQ.jpg" alt="Dragon Ball Super: Broly">
-      </a>
+        <a href="Movies/Mov036.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Dragon Ball Super: Broly</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Asobi ni Iku yo!">
+  <div class="serie"
+     data-id="552524"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime132.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/osQKA6K9DSYKdanc4dHCZLMCsaa.jpg" alt="Asobi ni Iku yo!">
-      </a>
+        <a href="Movies/Mov037.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Asobi ni Iku yo!</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Asura Cryin'">
+  <div class="serie"
+     data-id="1071585"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime133.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/9PMG7rbOMSbPSqWOuVVpCdO6usz.jpg" alt="Asura Cryin'">
-      </a>
+        <a href="Movies/Mov038.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Asura Cryin'</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Asura Cryin' 2">
+  <div class="serie"
+     data-id="573435"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime134.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/6nzH4KP4LZUHqP9CCyXslMaN9I8.jpg" alt="Asura Cryin' 2">
-      </a>
+        <a href="Movies/Mov039.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Asura Cryin' 2</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Baka to Test to Shoukanjuu">
+  <div class="serie"
+     data-id="1011477"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime135.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/3m3iHT1e0cgODQGZXhqU4us15xk.jpg" alt="Baka to Test to Shoukanjuu">
-      </a>
+        <a href="Movies/Mov040.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Baka to Test to Shoukanjuu</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Baka to Test to Shoukanjuu Ni!">
+  <div class="serie"
+     data-id="555604"
+     data-tipo="movie"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime136.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/wjIMA64gtl0QF9MgicpqzgnnJRO.jpg" alt="Baka to Test to Shoukanjuu Ni!">
-      </a>
+        <a href="Movies/Mov041.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Baka to Test to Shoukanjuu Ni!</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Nyaight of the Living Cat">
+  <div class="serie"
+     data-id="969681"
+     data-tipo="movie"
+     data-nombre="Spider-Man: Un nuevo día"
+     data-poster="https://image.tmdb.org/t/p/w500/GUVYjqDLWy61q9hDYiV9M5UEJe.jpg">
     <div class="poster">
-      <a href="Anime/Anime137.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/xaiHM6xiEAcjuBSww2rUZ3ZaQM.jpg" alt="Nyaight of the Living Cat">
-      </a>
+        <a href="Movies/Mov042.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Nyaight of the Living Cat</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Naruto">
+  <div class="serie"
+     data-id="200875"
+     data-tipo="tv"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime138.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o27VT52sXxnhI2iWBLLawKsSi3b.jpg" alt="Naruto">
-      </a>
+        <a href="Series/Seri001.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Naruto</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Naruto">
+  <div class="serie"
+     data-id="100088"
+     data-tipo="tv"
+     data-nombre=""
+     data-poster="">
     <div class="poster">
-      <a href="Anime/Anime105.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o27VT52sXxnhI2iWBLLawKsSi3b.jpg" alt="Naruto">
-      </a>
+        <a href="Series/Seri002.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Naruto</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Naruto">
+  <div class="serie"
+     data-id="100088"
+     data-tipo="tv"
+     data-nombre="The Last of Us: Season 2"
+     data-poster="https://image.tmdb.org/t/p/w500/lbHSHrgBPl0gQAcS0lHIcyp1CnZ.jpg">
     <div class="poster">
-      <a href="Anime/Anime105.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o27VT52sXxnhI2iWBLLawKsSi3b.jpg" alt="Naruto">
-      </a>
+        <a href="Series/Seri003.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Naruto</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Naruto">
+  <div class="serie"
+     data-id="969681"
+     data-tipo="movie"
+     data-nombre="Resident Evil: Noche cero"
+     data-poster="https://image.tmdb.org/t/p/w500/ntmaNFJ7O60n45E1E6HZlXeSV5e.jpg">
     <div class="poster">
-      <a href="Anime/Anime105.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o27VT52sXxnhI2iWBLLawKsSi3b.jpg" alt="Naruto">
-      </a>
+        <a href="Movies/Mov043.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Naruto</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Naruto">
+  <div class="serie"
+     data-id="940721"
+     data-tipo="movie"
+     data-nombre="Godzilla Minus One"
+     data-poster="https://image.tmdb.org/t/p/w500/5EANtRFXIv4LND2hhsHXATpCegy.jpg">
     <div class="poster">
-      <a href="Anime/Anime105.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o27VT52sXxnhI2iWBLLawKsSi3b.jpg" alt="Naruto">
-      </a>
+        <a href="Movies/Mov044.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Naruto</div>
+    <div class="titulo-serie"></div>
   </div>
   
-  <div class="serie" data-nombre="Naruto">
+  <div class="serie"
+     data-id="1368337"
+     data-tipo="movie"
+     data-nombre="La Odisea"
+     data-poster="https://image.tmdb.org/t/p/w500/sRxbUe5FB25Gde0e2FnwwSckpXb.jpg">
     <div class="poster">
-      <a href="Anime/Anime105.html">
-        <img src="https://media.themoviedb.org/t/p/w220_and_h330_face/o27VT52sXxnhI2iWBLLawKsSi3b.jpg" alt="Naruto">
-      </a>
+        <a href="Movies/Mov045.html">
+            <img decoding="async" alt="">
+        </a>
     </div>
-    <div class="titulo-serie">Naruto</div>
+    <div class="titulo-serie"></div>
   </div>
+
  </div>
 
+</main>
+
+<!-- ================= MODAL DE CONEXIÓN ================= -->
+
 <div class="modal-overlay" id="connectionModal">
+
   <div class="modal">
+
     <h2>Sin conexión</h2>
+
     <p>No se detecta acceso a Internet. Por favor verifica lo siguiente:</p>
+
     <ul>
       <li>Revisa tu señal Wi-Fi o datos móviles</li>
       <li>Conecta a una red disponible</li>
       <li>Espera unos segundos mientras se intenta reconectar</li>
     </ul>
+
     <button disabled>Reconectando...</button>
+
   </div>
+
 </div>
 
-<div class="toast" id="toast">✅ ¡Conexión restaurada!</div>
+<!-- ================= TOAST ================= -->
+
+<div class="toast" id="toast">
+  ✅ ¡Conexión restaurada!
+</div>
+
 <script>
+
+/* ================= CONFIGURACIÓN TMDB ================= */
+
+const API_KEY = "b6083b855479a79fd9acdb0a2789f126";
+const TMDB = "https://api.themoviedb.org/3";
+const IMG = "https://image.tmdb.org/t/p/w500";
+
 const inputBusqueda = document.getElementById("inputBusqueda");
 const series = Array.from(document.querySelectorAll(".serie"));
 const mensajeVacio = document.getElementById("mensaje-vacio");
@@ -1730,182 +1420,559 @@ const filtroLetras = document.getElementById("filtroLetras");
 const catalogo = document.getElementById("catalogo");
 const loading = document.getElementById("loading");
 
-function showLoading() {
+const PLACEHOLDER = "https://appassets.androidplatform.net/assets/images/placeholder.jpeg";
+
+/* ================= CACHÉ TMDB ================= */
+
+const CACHE_VERSION = "v1";
+const CACHE_KEY = "rakuen_tmbd_cache_" + CACHE_VERSION;
+const CACHE_DURATION = 30 * 24 * 60 * 60 * 1000;
+
+function obtenerCache(){
+
+    try{
+        return JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+    }catch(e){
+        console.log("Error leyendo caché:",e);
+        return {};
+    }
+
+}
+
+function guardarCache(cache){
+
+    try{
+        localStorage.setItem(CACHE_KEY,JSON.stringify(cache));
+    }catch(e){
+        console.log("Error guardando caché:",e);
+    }
+
+}
+
+/* ================= CARGAR TMDB ================= */
+
+async function cargarTMDB(){
+
+    const tarjetas = Array.from(document.querySelectorAll(".serie"));
+    const cache = obtenerCache();
+    const nuevasPeticiones = [];
+
+    tarjetas.forEach(tarjeta => {
+
+        const id = tarjeta.dataset.id;
+        const tipo = tarjeta.dataset.tipo;
+
+        if(!id || !tipo) return;
+
+        const cacheId = `${tipo}_${id}`;
+        const almacenado = cache[cacheId];
+
+        if(
+            almacenado &&
+            almacenado.timestamp &&
+            (Date.now()-almacenado.timestamp)<CACHE_DURATION
+        ){
+
+            aplicarDatosTMDB(tarjeta,almacenado.data);
+            return;
+
+        }
+
+        nuevasPeticiones.push({tarjeta,id,tipo,cacheId});
+
+    });
+
+    if(nuevasPeticiones.length===0){
+        console.log("✅ Todas las series fueron cargadas desde caché");
+        return;
+    }
+
+    console.log(`🔄 ${nuevasPeticiones.length} series nuevas necesitan TMDB`);
+
+    const TAMANO_GRUPO = 15;
+
+    for(let i=0;i<nuevasPeticiones.length;i+=TAMANO_GRUPO){
+
+        const grupo = nuevasPeticiones.slice(i,i+TAMANO_GRUPO);
+
+        await Promise.all(
+            grupo.map(async item => {
+
+                const {tarjeta,id,tipo,cacheId} = item;
+
+                const url = `${TMDB}/${tipo}/${id}?api_key=${API_KEY}&language=es-ES`;
+
+                try{
+
+                    const respuesta = await fetch(url);
+
+                    if(!respuesta.ok){
+                        throw new Error(`TMDB HTTP ${respuesta.status}`);
+                    }
+
+                    const datos = await respuesta.json();
+
+                    cache[cacheId] = {
+                        timestamp:Date.now(),
+                        data:datos
+                    };
+
+                    aplicarDatosTMDB(tarjeta,datos);
+
+                }catch(error){
+
+                    console.log(`❌ Error TMDB ${id}:`,error);
+
+                }
+
+            })
+        );
+
+        guardarCache(cache);
+
+    }
+
+    console.log("✅ Carga TMDB finalizada");
+
+}
+
+/* ================= APLICAR DATOS ================= */
+
+function aplicarDatosTMDB(tarjeta,datos){
+
+    if(!datos) return;
+
+    const tituloManual = tarjeta.dataset.nombre?.trim();
+
+    const titulo = tituloManual || datos.title || datos.name || "Sin título";
+
+    tarjeta.dataset.nombre = titulo;
+
+    const tituloMostrar = titulo.length>30
+        ? titulo.substring(0,30).trim()+"..."
+        : titulo;
+
+    const tituloElemento = tarjeta.querySelector(".titulo-serie");
+
+    if(tituloElemento){
+        tituloElemento.textContent = tituloMostrar;
+    }
+
+    /* ================= POSTER ================= */
+
+    const img = tarjeta.querySelector("img");
+
+    if(!img) return;
+
+    const posterManual = tarjeta.dataset.poster?.trim();
+
+    const posterTMDB = datos.poster_path
+        ? IMG+datos.poster_path
+        : "";
+
+    const posterURL = posterManual || posterTMDB;
+
+    if(!posterURL){
+
+        img.removeAttribute("src");
+        delete img.dataset.src;
+        img.classList.remove("loaded");
+        return;
+
+    }
+
+    const posicion = series.indexOf(tarjeta);
+
+    if(posicion<50){
+
+        img.loading = "eager";
+        img.decoding = "async";
+        cargarPosterConAnimacion(img,posterURL);
+        return;
+
+    }
+
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.dataset.src = posterURL;
+    cargarImagenLazy(img);
+
+}
+
+/* ================= CARGA DE POSTERS ================= */
+
+function cargarPosterConAnimacion(img,url){
+
+    if(!img || !url) return;
+
+    img.classList.remove("loaded");
+
+    const nuevaImagen = new Image();
+
+    nuevaImagen.onload = function(){
+
+        img.src = url;
+
+        requestAnimationFrame(()=>{
+            img.classList.add("loaded");
+        });
+
+    };
+
+    nuevaImagen.onerror = function(){
+
+        img.removeAttribute("src");
+        img.classList.remove("loaded");
+        img.style.backgroundImage = `url("${PLACEHOLDER}")`;
+
+    };
+
+    nuevaImagen.src = url;
+
+}
+
+/* ================= LAZY LOAD ================= */
+
+function cargarImagenLazy(img){
+
+    if(!img) return;
+
+    if("IntersectionObserver" in window){
+
+        const observer = new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    if(!entry.isIntersecting) return;
+
+                    const imagen = entry.target;
+
+                    if(imagen.dataset.src){
+
+                        cargarPosterConAnimacion(imagen,imagen.dataset.src);
+                        delete imagen.dataset.src;
+
+                    }
+
+                    observer.unobserve(imagen);
+
+                });
+
+            },
+            {rootMargin:"300px"}
+        );
+
+        observer.observe(img);
+
+    }else{
+
+        if(img.dataset.src){
+
+            cargarPosterConAnimacion(img,img.dataset.src);
+            delete img.dataset.src;
+
+        }
+
+    }
+
+}
+
+/* ================= LOADING ================= */
+
+function showLoading(){
     loading.classList.remove("hide");
 }
 
-function hideLoading() {
+function hideLoading(){
     loading.classList.add("hide");
 }
 
+/* ================= CONFIGURACIÓN DE FILTROS ================= */
 
-const LIMITE_INICIAL = 240;
+const LIMITE_INICIAL = 250;
+
 let modoInicial = true;
 let filtroLetraActiva = '';
+let filtroTipoActivo = 'todos';
 let ordenActual = '';
 
-// ================== FILTRO A-Z ==================
-const letras = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+/* ================= FILTRO POR TIPO ================= */
 
-letras.forEach(letra => {
-  const btn = document.createElement('button');
-  btn.textContent = letra;
-  btn.dataset.letra = letra;
+const botonesTipo = document.querySelectorAll('.filtro-tipo button');
 
-  btn.addEventListener('click', () => {
+botonesTipo.forEach(btn => {
+
+    btn.addEventListener('click',()=>{
+
+        modoInicial = false;
+        filtroTipoActivo = btn.dataset.tipo;
+
+        botonesTipo.forEach(b=>{
+            b.classList.remove('activo');
+        });
+
+        btn.classList.add('activo');
+
+        aplicarFiltros();
+
+    });
+
+});
+
+/* ================= FILTRO A-Z ================= */
+
+const letras = ['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+
+letras.forEach(letra=>{
+
+    const btn = document.createElement('button');
+
+    btn.textContent = letra;
+    btn.dataset.letra = letra;
+
+    btn.addEventListener('click',()=>{
+
+        modoInicial = false;
+        filtroLetraActiva = letra;
+
+        document.querySelectorAll('.filtro-letras button')
+            .forEach(b=>b.classList.remove('activa'));
+
+        btn.classList.add('activa');
+
+        aplicarFiltros();
+
+    });
+
+    filtroLetras.appendChild(btn);
+
+});
+
+/* ================= BUSCADOR ================= */
+
+inputBusqueda.addEventListener("input",()=>{
+
     modoInicial = false;
-    filtroLetraActiva = letra;
-
-    document.querySelectorAll('.filtro-letras button')
-      .forEach(b => b.classList.remove('activa'));
-    btn.classList.add('activa');
-
     aplicarFiltros();
-  });
 
-  filtroLetras.appendChild(btn);
 });
 
-// ================== BUSCADOR ==================
-inputBusqueda.addEventListener("input", () => {
-  modoInicial = false;
-  aplicarFiltros();
-});
+/* ================= ORDEN ================= */
 
-// ================== ORDEN ==================
 const btnAsc = document.getElementById('ordenAsc');
 const btnDesc = document.getElementById('ordenDesc');
 const btnReset = document.getElementById('btnReset');
 
-btnAsc.addEventListener('click', () => {
-  modoInicial = false;
-  ordenActual = 'asc';
-  btnAsc.classList.add('activo');
-  btnDesc.classList.remove('activo');
-  aplicarFiltros();
+btnAsc.addEventListener('click',()=>{
+
+    modoInicial = false;
+    ordenActual = 'asc';
+
+    btnAsc.classList.add('activo');
+    btnDesc.classList.remove('activo');
+
+    aplicarFiltros();
+
 });
 
-btnDesc.addEventListener('click', () => {
-  modoInicial = false;
-  ordenActual = 'desc';
-  btnDesc.classList.add('activo');
-  btnAsc.classList.remove('activo');
-  aplicarFiltros();
+btnDesc.addEventListener('click',()=>{
+
+    modoInicial = false;
+    ordenActual = 'desc';
+
+    btnDesc.classList.add('activo');
+    btnAsc.classList.remove('activo');
+
+    aplicarFiltros();
+
 });
 
-btnReset.addEventListener('click', () => {
-  modoInicial = true;
-  filtroLetraActiva = '';
-  ordenActual = '';
-  inputBusqueda.value = '';
+/* ================= RESET ================= */
 
-  document.querySelectorAll('.filtro-letras button')
-    .forEach(b => b.classList.remove('activa'));
+btnReset.addEventListener('click',()=>{
 
-  btnAsc.classList.remove('activo');
-  btnDesc.classList.remove('activo');
+    modoInicial = true;
 
-  aplicarFiltros();
+    filtroLetraActiva = '';
+    filtroTipoActivo = 'todos';
+    ordenActual = '';
+
+    inputBusqueda.value = '';
+
+    document.querySelectorAll('.filtro-letras button')
+        .forEach(b=>b.classList.remove('activa'));
+
+    botonesTipo.forEach(b=>{
+
+        b.classList.remove('activo');
+
+        if(b.dataset.tipo==='todos'){
+            b.classList.add('activo');
+        }
+
+    });
+
+    btnAsc.classList.remove('activo');
+    btnDesc.classList.remove('activo');
+
+    aplicarFiltros();
+
 });
 
-// ================== FUNCIÓN PRINCIPAL ==================
-function aplicarFiltros() {
-  const texto = inputBusqueda.value.toLowerCase();
-  let visibles = 0;
+/* ================= FUNCIÓN PRINCIPAL ================= */
 
-  let lista = [...series];
+function aplicarFiltros(){
 
-  // Ordenar
-  if (ordenActual === 'asc') {
-    lista.sort((a, b) => a.dataset.nombre.localeCompare(b.dataset.nombre));
-  }
-  if (ordenActual === 'desc') {
-    lista.sort((a, b) => b.dataset.nombre.localeCompare(a.dataset.nombre));
-  }
+    const texto = inputBusqueda.value.toLowerCase();
 
-  catalogo.innerHTML = '';
+    let visibles = 0;
+    let lista = [...series];
 
-  lista.forEach(serie => {
-    const nombre = serie.dataset.nombre;
-    const nombreLower = nombre.toLowerCase();
-    const letraInicial = nombre.trim().charAt(0).toUpperCase();
+    /* ================= ORDENAR ================= */
 
-    const coincideBusqueda = nombreLower.includes(texto);
-    const coincideLetra =
-      filtroLetraActiva === '' ||
-      (filtroLetraActiva === '#' ? !/[A-Z]/.test(letraInicial) : letraInicial === filtroLetraActiva);
+    if(ordenActual==='asc'){
 
-    if (coincideBusqueda && coincideLetra) {
-      if (modoInicial && visibles >= LIMITE_INICIAL) return;
+        lista.sort((a,b)=>
+            a.dataset.nombre.localeCompare(b.dataset.nombre)
+        );
 
-      serie.style.display = "flex";
-      catalogo.appendChild(serie);
-      visibles++;
     }
-  });
 
-  mensajeVacio.style.display = visibles === 0 ? "block" : "none";
+    if(ordenActual==='desc'){
+
+        lista.sort((a,b)=>
+            b.dataset.nombre.localeCompare(a.dataset.nombre)
+        );
+
+    }
+
+    catalogo.innerHTML = '';
+
+    lista.forEach(serie=>{
+
+        const nombre = serie.dataset.nombre;
+        const nombreLower = nombre.toLowerCase();
+
+        const letraInicial = nombre.trim().charAt(0).toUpperCase();
+
+        /* ================= BÚSQUEDA ================= */
+
+        const coincideBusqueda = nombreLower.includes(texto);
+
+        /* ================= LETRA ================= */
+
+        const coincideLetra =
+            filtroLetraActiva==='' ||
+            (
+                filtroLetraActiva==='#'
+                    ? !/[A-Z]/.test(letraInicial)
+                    : letraInicial===filtroLetraActiva
+            );
+
+        /* ================= TIPO ================= */
+
+        const coincideTipo =
+            filtroTipoActivo==='todos' ||
+            serie.dataset.tipo===filtroTipoActivo;
+
+        /* ================= RESULTADOS ================= */
+
+        if(coincideBusqueda && coincideLetra && coincideTipo){
+
+            if(modoInicial && visibles>=LIMITE_INICIAL) return;
+
+            serie.style.display = "flex";
+            catalogo.appendChild(serie);
+            visibles++;
+
+        }
+
+    });
+
+    mensajeVacio.style.display = visibles===0 ? "block" : "none";
+
 }
 
-// ================== CARGA INICIAL ==================
-showLoading();
-aplicarFiltros();
+/* ================= CARGA INICIAL ================= */
 
-const imagenes = document.querySelectorAll(".poster img");
+(async()=>{
 
-let cargadas = 0;
+    showLoading();
 
-imagenes.forEach(img => {
-    if (img.complete) {
-        cargadas++;
-        if (cargadas === imagenes.length) hideLoading();
-    } else {
-        img.onload = img.onerror = () => {
-            cargadas++;
-            if (cargadas === imagenes.length) hideLoading();
-        };
-    }
-});
+    await cargarTMDB();
+
+    aplicarFiltros();
+
+    hideLoading();
+
+})();
+
 </script>
-<script>
-  const modal = document.getElementById("connectionModal");
-  const toast = document.getElementById("toast");
-  let wasOffline = false;
 
-  function showToast(message) {
+<script>
+
+/* ================= CONEXIÓN ================= */
+
+const modal = document.getElementById("connectionModal");
+const toast = document.getElementById("toast");
+
+let wasOffline = false;
+
+function showToast(message){
+
     toast.textContent = message;
     toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 3000);
-  }
 
-  function updateConnectionStatus() {
-    if (!navigator.onLine) {
-      modal.classList.add("active");
-      wasOffline = true;
-    } else {
-      modal.classList.remove("active");
-      if (wasOffline) {
-        showToast("✅ ¡Conexión restaurada!");
-        wasOffline = false;
-      }
+    setTimeout(()=>{
+        toast.classList.remove("show");
+    },3000);
+
+}
+
+function updateConnectionStatus(){
+
+    if(!navigator.onLine){
+
+        modal.classList.add("active");
+        wasOffline = true;
+
+    }else{
+
+        modal.classList.remove("active");
+
+        if(wasOffline){
+
+            showToast("✅ ¡Conexión restaurada!");
+            wasOffline = false;
+
+        }
+
     }
-  }
 
-  window.addEventListener("load", updateConnectionStatus);
-  window.addEventListener("offline", updateConnectionStatus);
-  window.addEventListener("online", updateConnectionStatus);
+}
+
+window.addEventListener("load",updateConnectionStatus);
+window.addEventListener("offline",updateConnectionStatus);
+window.addEventListener("online",updateConnectionStatus);
+
 </script>
+
 <script>
-  // Bloquea el arrastre de imágenes y otros elementos
-  document.addEventListener("dragstart", function(event) {
-    event.preventDefault();
-  });
 
-  // Bloquea la selección de texto
-  document.addEventListener("selectstart", function(event) {
+/* ================= BLOQUEOS ================= */
+
+document.addEventListener("dragstart",function(event){
     event.preventDefault();
-  });
+});
+
+document.addEventListener("selectstart",function(event){
+    event.preventDefault();
+});
+
 </script>
-  <script src="https://pl29062337.profitablecpmratenetwork.com/e5/ef/1f/e5ef1f01266a4ac20b8edfb4cfd1565d.js"></script>
+
+<script src="https://pl29062337.profitablecpmratenetwork.com/e5/ef/1f/e5ef1f01266a4ac20b8edfb4cfd1565d.js"></script>
+
 </body>
 </html>
